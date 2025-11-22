@@ -1,0 +1,298 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model baocaotiendo {
+  mabaocao      String          @id(map: "pk_bctd") @db.VarChar(50)
+  mota          String?
+  chitietbaocao chitietbaocao[]
+  dangkythuctap dangkythuctap[]
+}
+
+model chitietbaocao {
+  machitiet        String       @id(map: "pk_ctbct") @db.VarChar(50)
+  mabaocao         String       @db.VarChar(50)
+  congviecduocgiao String?
+  noidunghoanthanh String?
+  khokhan          String?
+  thoihan          DateTime?    @db.Timestamptz(6)
+  giangviendanhgia String?      @db.VarChar(50)
+  trangthai        Int?
+  baocaotiendo     baocaotiendo @relation(fields: [mabaocao], references: [mabaocao], onDelete: NoAction, onUpdate: NoAction, map: "fk_ctbct_bctd")
+}
+
+model chitietdotphanbo {
+  madotphanbo       String              @db.VarChar(50)
+  macongty          String              @db.VarChar(50)
+  madot             String              @db.VarChar(50)
+  masv              String              @db.VarChar(50)
+  ngayphanbo        DateTime?           @db.Date
+  ketquapv          String?
+  fileminhchung     String?
+  trangthai         Int?
+  congtythuctap     congtythuctap       @relation(fields: [macongty], references: [macongty], onDelete: NoAction, onUpdate: NoAction, map: "fk_ctdpb_cttt")
+  dangkythuctap     dangkythuctap       @relation(fields: [madot, masv], references: [madot, masv], onDelete: NoAction, onUpdate: NoAction, map: "fk_ctdpb_dktt")
+  phanbosinhvien    phanbosinhvien      @relation(fields: [madotphanbo], references: [madotphanbo], onDelete: NoAction, onUpdate: NoAction, map: "fk_ctdpb_pbsv")
+  tinhtrangphongvan tinhtrangphongvan[]
+
+  @@id([madotphanbo, masv, macongty, madot], map: "pk_ctdpb")
+}
+
+model chitietphanhoi {
+  mactph    String  @id(map: "pk_ctph") @db.VarChar(50)
+  maphanhoi String  @db.VarChar(50)
+  tieude    String?
+  noidungph String?
+  traloiph  String?
+  phanhoi   phanhoi @relation(fields: [maphanhoi], references: [maphanhoi], onDelete: NoAction, onUpdate: NoAction, map: "fk_ctph_ph")
+}
+
+model congtychamchiem {
+  macongtychamdiem      String          @id(map: "pk_ctcd") @db.VarChar(50)
+  congviecduocgiao      String?
+  tinhhuuichvoicongty   String?
+  nanglucchuyenmon      String?
+  tinhthan              String?
+  thaido                String?
+  chuyencan             String?
+  nhanxettinhthanthaido String?
+  nhanxettrachnhiem     String?
+  nhanxettrinhdo        String?
+  nhanxetkhac           String?
+  diemchuyencan         Float?
+  diemchuyenmon         Float?
+  dangkythuctap         dangkythuctap[]
+}
+
+model congtythuctap {
+  macongty         String             @id(map: "pk_cttt") @db.VarChar(50)
+  tencongty        String?
+  diachi           String?
+  masothue         String?            @db.VarChar(20)
+  nguoidaidien     String?
+  email            String?            @db.VarChar(100)
+  sdt              String?            @db.VarChar(20)
+  phanloai         String?
+  hoatdong         String?
+  lat              Float?
+  long             Float?
+  chitietdotphanbo chitietdotphanbo[]
+  dangkythuctap    dangkythuctap[]
+  gioithieucongty  gioithieucongty[]
+}
+
+model dangkythuctap {
+  madot             String             @db.VarChar(50)
+  masv              String             @db.VarChar(50)
+  macongty          String?            @db.VarChar(50)
+  magiangvien       String?            @db.VarChar(50)
+  mabaocao          String?            @db.VarChar(50)
+  macongtychamdiem  String?            @db.VarChar(50)
+  maphanhoi         String?            @db.VarChar(50)
+  madiem            String?            @db.VarChar(50)
+  matailieu         String?            @db.VarChar(50)
+  ngaydangky        DateTime?          @db.Timestamp(6)
+  trangthai         String?
+  ngayphancong      DateTime?          @db.Timestamptz(6)
+  chitietdotphanbo  chitietdotphanbo[]
+  baocaotiendo      baocaotiendo?      @relation(fields: [mabaocao], references: [mabaocao], onUpdate: NoAction, map: "fk_dktt_bctd")
+  congtychamchiem   congtychamchiem?   @relation(fields: [macongtychamdiem], references: [macongtychamdiem], onUpdate: NoAction, map: "fk_dktt_ctcd")
+  congtythuctap     congtythuctap?     @relation(fields: [macongty], references: [macongty], onUpdate: NoAction, map: "fk_dktt_cttt")
+  giangvienchamdiem giangvienchamdiem? @relation(fields: [madiem], references: [madiem], onUpdate: NoAction, map: "fk_dktt_diem")
+  dotthuctap        dotthuctap         @relation(fields: [madot], references: [madot], onDelete: NoAction, onUpdate: NoAction, map: "fk_dktt_dtt")
+  giangvien         giangvien?         @relation(fields: [magiangvien], references: [magiangvien], onUpdate: NoAction, map: "fk_dktt_gv")
+  phanhoi           phanhoi?           @relation(fields: [maphanhoi], references: [maphanhoi], onUpdate: NoAction, map: "fk_dktt_ph")
+  sinhvien          sinhvien           @relation(fields: [masv], references: [masv], onDelete: NoAction, onUpdate: NoAction, map: "fk_dktt_sv")
+  tailieubaocao     tailieubaocao?     @relation(fields: [matailieu], references: [matailieu], onUpdate: NoAction, map: "fk_dktt_tl")
+
+  @@id([madot, masv], map: "pk_dktt")
+}
+
+model dotthuctap {
+  madot                   String           @id(map: "pk_dtt") @db.VarChar(50)
+  tendot                  String?
+  ngaylap                 DateTime?        @db.Date
+  thoigiantrienkhai       DateTime?        @db.Timestamp(6)
+  thoigianketthuc         DateTime?        @db.Timestamp(6)
+  thoigianketthucdangky   DateTime?        @db.Timestamp(6)
+  thoigianketthucchinhsua DateTime?        @db.Timestamp(6)
+  soluongdangky           Int?
+  trangthai               Int?
+  ghitru                  String?
+  dangkythuctap           dangkythuctap[]
+  phanbosinhvien          phanbosinhvien[]
+}
+
+model giangvien {
+  magiangvien     String            @id(map: "pk_gv") @db.VarChar(50)
+  tengiangvien    String?
+  email           String?           @db.VarChar(100)
+  sdt             String?           @db.VarChar(20)
+  trangthai       String?
+  matkhau         String?
+  dangkythuctap   dangkythuctap[]
+  gioithieucongty gioithieucongty[]
+}
+
+model giangvienchamdiem {
+  madiem          String          @id(map: "pk_gvcd") @db.VarChar(50)
+  nhanxettrinhbay String?
+  nhanxetbaocao   String?
+  diemtrinhbay    Float?
+  diembaocao      Float?
+  dangkythuctap   dangkythuctap[]
+}
+
+model gioithieucongty {
+  madexuat      String        @id(map: "pk_gtc") @db.VarChar(50)
+  magiangvien   String        @db.VarChar(50)
+  macongty      String        @db.VarChar(50)
+  trangthai     String?       @db.VarChar(50)
+  ngaydexuat    DateTime?     @db.Date
+  mota          String?
+  congtythuctap congtythuctap @relation(fields: [macongty], references: [macongty], onDelete: NoAction, onUpdate: NoAction, map: "fk_gtc_ctt")
+  giangvien     giangvien     @relation(fields: [magiangvien], references: [magiangvien], onDelete: NoAction, onUpdate: NoAction, map: "fk_gtc_gv")
+}
+
+model phanbosinhvien {
+  madotphanbo      String             @id(map: "pk_pbsv") @db.VarChar(50)
+  madot            String             @db.VarChar(50)
+  ngaytao          DateTime?          @db.Date
+  mota             String?
+  chitietdotphanbo chitietdotphanbo[]
+  dotthuctap       dotthuctap         @relation(fields: [madot], references: [madot], onDelete: NoAction, onUpdate: NoAction, map: "fk_pbsv_dot")
+}
+
+model phanhoi {
+  maphanhoi      String           @id(map: "pk_ph") @db.VarChar(50)
+  tieude         String?
+  noidungph      String?
+  traloiph       String?
+  chitietphanhoi chitietphanhoi[]
+  dangkythuctap  dangkythuctap[]
+}
+
+model sinhvien {
+  masv          String          @id(map: "pk_sv") @db.VarChar(50)
+  hoten         String?
+  email         String?         @db.VarChar(100)
+  ngaysinh      DateTime?       @db.Date
+  gioitinh      String?         @db.VarChar(10)
+  sdt           String?         @db.VarChar(20)
+  diachi        String?
+  lat           Float?
+  long          Float?
+  matkhau       String?
+  dangkythuctap dangkythuctap[]
+}
+
+model tailieubaocao {
+  matailieu     String          @id(map: "pk_tlbc") @db.VarChar(50)
+  fileminhchung String?
+  hanbaocao     DateTime?       @db.Timestamptz(6)
+  dangkythuctap dangkythuctap[]
+}
+
+model tinhtrangphongvan {
+  madotphanbo      String           @db.VarChar(50)
+  macongty         String           @db.VarChar(50)
+  madot            String           @db.VarChar(50)
+  masv             String           @db.VarChar(50)
+  matinhtrang      String           @db.VarChar(50)
+  vandephatsinh    String?
+  noidungphatsinh  String?
+  huonggiaiquyet   String?
+  chitietdotphanbo chitietdotphanbo @relation(fields: [madot, madotphanbo, macongty, masv], references: [madot, madotphanbo, macongty, masv], onDelete: NoAction, onUpdate: NoAction, map: "fk_ttpv_ctdpb")
+
+  @@id([madot, madotphanbo, masv, matinhtrang], map: "pk_ttpv")
+}
+
+model chitietnhomquyen {
+  manguoidung String    @db.VarChar(50)
+  manhomquyen String    @db.VarChar(50)
+  machucnang  String    @db.VarChar(50)
+  matrang     String    @db.VarChar(50)
+  chucnang    chucnang  @relation(fields: [machucnang], references: [machucnang], onDelete: NoAction, onUpdate: NoAction)
+  nguoidung   nguoidung @relation(fields: [manguoidung], references: [manguoidung], onDelete: NoAction, onUpdate: NoAction)
+  nhomquyen   nhomquyen @relation(fields: [manhomquyen], references: [manhomquyen], onDelete: NoAction, onUpdate: NoAction)
+  trangweb    trangweb  @relation(fields: [matrang], references: [matrang], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([manguoidung, manhomquyen, machucnang, matrang])
+}
+
+model chucnang {
+  machucnang       String             @id @db.VarChar(50)
+  matrang          String?            @db.VarChar(50)
+  matruycap        String?            @db.VarChar(50)
+  tenchucnang      String?            @db.VarChar(100)
+  mota             String?
+  ngaytao          DateTime?          @db.Date
+  ngaycapnhat      DateTime?          @db.Date
+  chitietnhomquyen chitietnhomquyen[]
+  trangweb         trangweb?          @relation(fields: [matrang], references: [matrang], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model chucvu {
+  machucvu    String      @id @db.VarChar(50)
+  tenchucvu   String?     @db.VarChar(100)
+  mota        String?
+  ngaycapnhat DateTime?   @db.Date
+  ngaytao     DateTime?   @db.Date
+  nguoidung   nguoidung[]
+}
+
+model nguoidung {
+  manguoidung      String             @id @db.VarChar(50)
+  machucvu         String?            @db.VarChar(50)
+  tennguoidung     String?            @db.VarChar(100)
+  taikhoan         String?            @db.VarChar(100)
+  matkhau          String?            @db.VarChar(100)
+  chitietnhomquyen chitietnhomquyen[]
+  chucvu           chucvu?            @relation(fields: [machucvu], references: [machucvu], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model nhomquyen {
+  manhomquyen      String             @id @db.VarChar(50)
+  tennhom          String?            @db.VarChar(100)
+  mota             String?
+  ngaytao          DateTime?          @db.Date
+  ngaysua          DateTime?          @db.Date
+  chitietnhomquyen chitietnhomquyen[]
+}
+
+model trangweb {
+  matrang          String             @id @db.VarChar(50)
+  tentrang         String?            @db.VarChar(100)
+  mota             String?
+  diachitruycap    String?            @db.VarChar(255)
+  ngaytao          DateTime?          @db.Date
+  ngaycapnhat      DateTime?          @db.Date
+  chitietnhomquyen chitietnhomquyen[]
+  chucnang         chucnang[]
+}
+
+model xetduyetsinhvien {
+  maxd      String    @id(map: "pk_xdsv") @db.VarChar(50)
+  masv      String?   @db.VarChar(50)
+  hoten     String?
+  email     String?   @db.VarChar(100)
+  ngaysinh  DateTime? @db.Date
+  gioitinh  String?   @db.VarChar(10)
+  sdt       String?   @db.VarChar(20)
+  trangthai String?
+  thongbao  String?
+}
+
+model thongbao {
+  mathongbao          String    @id @db.VarChar(50)
+  tieude              String?
+  noidung             String?
+  duongdanfilecongvan String?
+  duongdanfiletailieu String?
+  ngaytao             DateTime? @db.Timestamp(6)
+}

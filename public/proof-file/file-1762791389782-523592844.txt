@@ -1,0 +1,164 @@
+////////////////SEEDING//////////////////
+db.db.insertOne({
+TENKH:"Nguyen Tran Quang",
+DIENTHOAI:"0397125044",
+DIACHI:"140 ltt",
+HOADON:
+[
+  {MAHD:"HD001", TENLK:"LINH KIEN", TRIGIA:500,NGAYLAP:ISODate("2025-09-05")}
+],
+BINHLUAN:
+[
+  {TIEUDE:"NGUYENTRANQUANG", MOTA:"DSADA",TACGIA:"QUANG",SOLIKE:1000,NGAYVIET:ISODate("2025-09-05")}
+]
+})
+db.db.insertOne({
+TENKH:"Tran Anh Dao",
+DIENTHOAI:"0397125044",
+DIACHI:"140 ltt",
+HOADON:
+[
+  {MAHD:"HD001", TENLK:"LINH KIEN", TRIGIA:500,NGAYLAP:ISODate("2025-09-05")}
+],
+BINHLUAN:
+[
+  {TIEUDE:"NGUYENTRANQUANG", MOTA:"DSADA",TACGIA:"Tran Anh Dao",SOLIKE:1000,NGAYVIET:ISODate("2025-09-15")}
+]
+})
+db.db.insertOne({
+TENKH:"Tran ",
+DIENTHOAI:"0397125044",
+DIACHI:"140 ltt",
+HOADON:
+[
+  {MAHD:"HD001", TENLK:"LINH KIEN", TRIGIA:500,NGAYLAP:ISODate("2025-09-05")}
+],
+BINHLUAN:
+[
+  {TIEUDE:"NGUYENTRANQUANG", MOTA:"DSADA",TACGIA:"Tran Hung Anh",SOLIKE:1000,NGAYVIET:ISODate("2025-09-15")}
+]
+})
+/////////BAI LAM/////////////////////////
+Y 1: Tim tac gia co so like nhieu nhat
+db.khachhang.aggregate([
+  { $unwind: "$BINHLUAN" },
+
+  // Tìm số like cao nhất
+  {
+    $group: {
+      _id: null,
+      MaxLike: { $max: "$BINHLUAN.SOLIKE" }
+    }
+  },
+
+  // Ghép lại để lấy thông tin bình luận có MaxLike
+  {
+    $lookup: {
+      from: "khachhang",
+      let: { maxLike: "$MaxLike" },
+      pipeline: [
+        { $unwind: "$BINHLUAN" },
+        { $match: { $expr: { $eq: ["$BINHLUAN.SOLIKE", "$$maxLike"] } } },
+        {
+          $project: {
+            _id: 0,
+            TACGIA: "$BINHLUAN.TACGIA",
+            TIEUDE: "$BINHLUAN.TIEUDE",
+            SOLIKE: "$BINHLUAN.SOLIKE"
+          }
+        }
+      ],
+      as: "KetQua"
+    }
+  },
+
+  { $unwind: "$KetQua" },
+  { $replaceRoot: { newRoot: "$KetQua" } }
+])
+
+
+Y 2: Cho biet 9/2025, co tat ca bao nhieu binh luan duoc viet
+db.db.aggregate(
+[
+{$unwind:"$BINHLUAN"},
+  {$match:{
+"BINHLUAN.NGAYVIET":{$gte: ISODate("2025-09-01"),$lt:ISODate("2025-10-01")}
+}},
+  {$count:"soBinhLuan"}
+]
+)
+
+Y 3: 
+db.db.aggregate([
+  {$match:{TENKH:"Tran Anh Dao"}},
+  {$unwind:"$BINHLUAN"},
+  {$match:{"BINHLUAN.NGAYIET":{$eq:ISODate("2025-09-15")}}},
+  {$count:"soBinhLuan"}
+])
+
+Y 4:
+db.db.aggregate([
+  { $unwind: "$HOADON" },
+
+  // Lọc theo tháng 9/2025
+  {
+    $match: {
+      "HOADON.NGAYLAP": {
+        $gte: ISODate("2025-09-01"),
+        $lt: ISODate("2025-10-01")
+      }
+    }
+  },
+
+  // Tìm giá trị lớn nhất
+  {
+    $group: {
+      _id: null,
+      MaxTrigia: { $max: "$HOADON.TRIGIA" },
+      dsHD: {
+        $push: {
+          MAHD: "$HOADON.MAHD",
+          TENLK: "$HOADON.TENLK",
+          TRIGIA: "$HOADON.TRIGIA",
+          NGAYLAP: "$HOADON.NGAYLAP"
+        }
+      }
+    }
+  },
+
+  // Giữ lại hóa đơn có trị giá = max
+  { $unwind: "$dsHD" },
+  { $match: { $expr: { $eq: ["$dsHD.TRIGIA", "$MaxTrigia"] } } },
+
+  // Xuất kết quả cuối
+  {
+    $project: {
+      _id: 0,
+      MAHD: "$dsHD.MAHD",
+      TENLK: "$dsHD.TENLK",
+      TRIGIA: "$dsHD.TRIGIA",
+      NGAYLAP: "$dsHD.NGAYLAP"
+    }
+  }
+])
+
+
+Y 5:
+db.db.aggregate([
+  {$unwind:"$BINHLUAN"},
+  {$match:{"BINHLUAN.TACGIA":"Tran Hung Anh"}},
+  {$group:{_id:null,totalLikes:{$sum:"$BINHLUAN.SOLIKE"}}}
+])
+
+Y 6:
+db.db.aggregate([
+  {$unwind:"$BINHLUAN"},
+  {$match:{"BINHLUAN.NGAYVIET":{$eq:ISODate("2025-9-9")}}},
+  {$count:"soBinhLuan"}
+])
+
+Y 7:
+db.db.createIndex({
+TENKH:1,
+DIENTHOAI:1,
+DIACHI:"text"})
