@@ -15,7 +15,7 @@ export class RegisterInternshipService {
     private readonly ReportDocumentsService: ReportDocumentsService,
     private readonly TeacherGradesService: TeacherGradesService,
     private readonly GradingCompanyService: GradingCompanyService,
-    private readonly FeedbackService: FeedbackService) { }
+    private readonly FeedbackService: FeedbackService ) { }
   // <=== Support functions ========================================================================>
   async registerInternship(flag: number, dataDKTT: any, CTTT: any) {
     const ngayDangKy = new Date();
@@ -207,6 +207,7 @@ export class RegisterInternshipService {
       const phanhoi = await this.FeedbackService.create();
       const giangvienchamdiem = await this.TeacherGradesService.create();
       const congtychamchiem = await this.GradingCompanyService.create();
+      const baocaoketthuc = await this.ReportDocumentsService.createauto();
 
       await this.prisma.dangkythuctap.update({
         where: { madot_masv: { madot: PCGV.madot, masv: sv } }, data: {
@@ -215,6 +216,7 @@ export class RegisterInternshipService {
           macongtychamdiem: congtychamchiem.macongtychamdiem,
           maphanhoi: phanhoi.maphanhoi,
           madiem: giangvienchamdiem.madiem,
+          matailieu:baocaoketthuc.matailieu,
           ngayphancong:currentTime
         }
       })
@@ -223,18 +225,18 @@ export class RegisterInternshipService {
     return { result: "oke", assigned: assignList, excess }
   }
 
-  async ReportDocument(TLBC: any) {
-    for (const sv of TLBC.masv) {
-      const baocao = await this.ReportDocumentsService.createauto(TLBC.hanbaocao);
+  // async ReportDocument(TLBC: any) {
+  //   for (const sv of TLBC.masv) {
+  //     const baocao = await this.ReportDocumentsService.createauto(TLBC.hanbaocao);
 
-      await this.prisma.dangkythuctap.update({
-        where: { madot_masv: { madot: TLBC.madot, masv: sv } }, data: {
-          matailieu: baocao.matailieu
-        }
-      })
-    }
-    return { result: "oke" }
-  }
+  //     await this.prisma.dangkythuctap.update({
+  //       where: { madot_masv: { madot: TLBC.madot, masv: sv } }, data: {
+  //         matailieu: baocao.matailieu
+  //       }
+  //     })
+  //   }
+  //   return { result: "oke" }
+  // }
 
   // <=== Main functions ===========================================================================>
   // <=== filter functions =========================================================================>

@@ -1,0 +1,76 @@
+db.khachhang.insertMany([
+  {
+    TENKH: "HỒ HOÀI ANH",
+    DIENTHOAI: "0989898989",
+    DIACHI: "140 LÊ TRỌNG TẤN, TP. HCM",
+    HOADON: [
+      { MAHD: "HD001", TENLK: "CHUỘT QUANG KHÔNG DÂY", TRIGIA: 500, NGAYLAP: ISODate("2024-09-16") },
+      { MAHD: "HD1001", TENLK: "BÀN PHÍM CƠ", TRIGIA: 1500, NGAYLAP: ISODate("2025-09-20") } // thêm để test câu 4
+    ],
+    BINHLUAN: [
+      { TIEUDE: "HÀNG MỚI VỀ HOT HOT", MOTA: "LINH KIỆN TỐT, XÀI BỀN", TACGIA: "TRẦN THỦY HOÀNG", SOLIKE: 100, NGAYVIET: ISODate("2024-09-09") }
+    ]
+  },
+  {
+    TENKH: "NGUYỄN VĂN A",
+    DIENTHOAI: "0989898989",
+    DIACHI: "140 LÊ TRỌNG TẤN, TP. HCM",
+    HOADON: [
+      { MAHD: "HD002", TENLK: "CHUỘT QUANG KHÔNG DÂY", TRIGIA: 500, NGAYLAP: ISODate("2024-09-16") }
+    ],
+    BINHLUAN: [
+      { TIEUDE: "HÀNG MỚI VỀ HOT HOT", MOTA: "LINH KIỆN TỐT, XÀI BỀN", TACGIA: "NGUYEN VAN A1", SOLIKE: 100, NGAYVIET: ISODate("2024-09-09") }
+    ]
+  },
+  {
+    TENKH: "NGUYỄN VĂN B",
+    DIENTHOAI: "0989898989",
+    DIACHI: "140 LÊ TRỌNG TẤN, TP. HCM",
+    HOADON: [
+      { MAHD: "HD005", TENLK: "CHUỘT QUANG KHÔNG DÂY", TRIGIA: 500, NGAYLAP: ISODate("2024-09-16") }
+    ],
+    BINHLUAN: [
+      { TIEUDE: "HÀNG MỚI VỀ HOT HOT", MOTA: "LINH KIỆN TỐT, XÀI BỀN", TACGIA: "NGUYEN VAN A1", SOLIKE: 200, NGAYVIET: ISODate("2024-09-09") }
+    ]
+  },
+  {
+    TENKH: "TRẦN ANH ĐÀO",
+    DIENTHOAI: "0989898989",
+    DIACHI: "140 LÊ TRỌNG TẤN, TP. HCM",
+    HOADON: [
+      { MAHD: "HD009", TENLK: "CHUỘT QUANG KHÔNG DÂY", TRIGIA: 500, NGAYLAP: ISODate("2024-09-16") },
+      { MAHD: "HD2009", TENLK: "LAPTOP GAMING", TRIGIA: 2500, NGAYLAP: ISODate("2025-09-15") } // thêm để test câu 4
+    ],
+    BINHLUAN: [
+      { TIEUDE: "HÀNG MỚI VỀ HOT HOT", MOTA: "LINH KIỆN TỐT, XÀI BỀN", TACGIA: "NGUYEN VAN A1", SOLIKE: 200, NGAYVIET: ISODate("2024-09-09") },
+      { TIEUDE: "BÀI VIẾT THÁNG 9/2025", MOTA: "MÁY NGON, GIÁ TỐT", TACGIA: "TRẦN ANH ĐÀO", SOLIKE: 50, NGAYVIET: ISODate("2025-09-15") } // thêm để test câu 3
+    ]
+  },
+  {
+    TENKH: "NGUYỄN VĂN D",
+    DIENTHOAI: "0989898989",
+    DIACHI: "140 LÊ TRỌNG TẤN, TP. HCM",
+    HOADON: [
+      { MAHD: "HD0015", TENLK: "CHUỘT QUANG KHÔNG DÂY", TRIGIA: 500, NGAYLAP: ISODate("2024-09-16") }
+    ],
+    BINHLUAN: [
+      { TIEUDE: "HÀNG MỚI VỀ HOT HOT", MOTA: "LINH KIỆN TỐT, XÀI BỀN", TACGIA: "TRẦN ANH ĐÀO", SOLIKE: 200, NGAYVIET: ISODate("2024-09-09") },
+      { TIEUDE: "BÀI VIẾT THÁNG 9/2025", MOTA: "OK LẮM", TACGIA: "TRẦN HÙNG ANH", SOLIKE: 120, NGAYVIET: ISODate("2025-09-10") } // thêm để test câu 5 + 6
+    ]
+  }
+])
+
+-- CÂU 1 : 
+db.khachhang.aggregate([{$unwind : "$BINHLUAN"},{$group :{_id:"$BINHLUAN.TACGIA",tonglike:{$sum:"$BINHLUAN.SOLIKE"}}},{$group : {_id:null,maxlike:{$max:"$tonglike"},data:{$push:{tacgia:"$_id",tonglike:"$tonglike"}}}},{$project : {ketqua : {$filter :{input:"$data",as:"item",cond:{$eq :["$$item.tonglike","$maxlike"]}}}}}])
+
+-- câu 2 : 
+db.khachhang.aggregate([{$unwind : "$BINHLUAN"},{$match :{"BINHLUAN.NGAYVIET":{$gte : ISODate("2024-09-01T00:00:00.000+00:00"),$lt:ISODate("2024-10-01T00:00:00.000+00:00")}}},{$count :"Số lượng bài viết trong tháng 9 là :"}])
+-- câu 3 : 
+db.khachhang.aggregate([{$unwind :"$BINHLUAN"},{$match :{"BINHLUAN.NGAYVIET":ISODate("2025-09-15"),"BINHLUAN.TACGIA":"TRẦN ANH ĐÀO"}},{$count : "tổng số bài viết của trần anh đào là :"}])
+-- câu 4 : 
+db.khachhang.aggregate([{$unwind :"$HOADON"},{$match :{"HOADON.NGAYLAP":{$gte: ISODate("2025-09-01T00:00:00.000Z"),$lt:ISODate("2025-10-01T00:00:00.000Z")}}},{$group :{_id:"$HOADON.MAHD",tonggia:{$sum:"$HOADON.TRIGIA"}}},{$group : {_id : null,maxgia:{$max:"$tonggia"},data:{$push:{mahd:"$_id",tonggia:"$tonggia"}}}},{$project :{ketqua:{$filter:{input :"$data",as :"item",cond :{$eq:["$maxgia","$$item.tonggia"]}}}}}])
+-- câu 5 :
+db.khachhang.aggregate([{$unwind :"$BINHLUAN"},{$match : {"BINHLUAN.TACGIA" :"TRẦN HÙNG ANH"}},{$group:{_id : "$BINHLUAN.TACGIA",tonglike:{$sum:"$BINHLUAN.SOLIKE"}}},{$project :{tacgia :"$_id",tonglike :"$tonglike",_id:0 }}])
+-- câu 6 :
+db.khachhang.aggregate([{$unwind :"$BINHLUAN"},{$match : {"BINHLUAN.NGAYVIET":{$gte :ISODate("2025-09-01T00:00:00.000Z"),$lt:ISODate("2025-10-01T00:00:00.000Z")}}},{$count :"Tổng số bài viết đã được đăng :"}])
+-- câu 7 : 

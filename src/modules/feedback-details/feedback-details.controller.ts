@@ -1,17 +1,46 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+} from '@nestjs/common';
 import { FeedbackDetailsService } from './feedback-details.service';
+import { ChiTietPhanHoiDto, SuaChiTietPhanHoiDto } from './dto/taochitietphanhoi.dto';
 
 @Controller('FeedbackDetails')
 export class FeedbackDetailsController {
-  constructor(private readonly usersService: FeedbackDetailsService) {}
+  constructor(private readonly feedbackDetailsService: FeedbackDetailsService) {}
 
+  // Lấy tất cả chi tiết phản hồi
   @Get()
   findAll() {
-    return this.usersService.getAll();
+    return this.feedbackDetailsService.getAll();
   }
 
+  // Lấy 1 chi tiết phản hồi theo mã
   @Get(':mactph')
   findOne(@Param('mactph') mactph: string) {
-    return this.usersService.getById(mactph);
+    return this.feedbackDetailsService.getById(mactph);
+  }
+
+  // Tạo chi tiết phản hồi
+  @Post('create')
+  create(@Body() data: ChiTietPhanHoiDto) {
+    return this.feedbackDetailsService.taochitietphanhoi(data);
+  }
+
+  // Cập nhật chi tiết phản hồi
+  @Put('update')
+  update(@Body() data: SuaChiTietPhanHoiDto) {
+    return this.feedbackDetailsService.capnhatchitietphanhoi(data);
+  }
+
+  // Xóa chi tiết phản hồi
+  @Delete('delete/:mactph')
+  delete(@Param('mactph') mactph: string) {
+    return this.feedbackDetailsService.xoachitietphanhoi(mactph);
   }
 }

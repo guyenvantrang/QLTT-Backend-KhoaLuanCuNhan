@@ -183,7 +183,37 @@ export class TeacherService {
       }
     });
   }
+  async sinhviendangnhap(magiangvien: string, matkhau: string) {
+    try {
+      // 1. Kiểm tra tham số
+      if (!magiangvien || !matkhau) {
+        console.log("Tham số đăng nhập chưa đầy đủ:", { magiangvien, matkhau });
+        return { result: 'no', message: 'Vui lòng nhập đầy đủ tài khoản và mật khẩu' };
+      }
 
+      console.log("Đang kiểm tra đăng nhập sinh viên:", { magiangvien, matkhau: '******' });
+
+      // 2. Tìm sinh viên theo masv + matkhau
+      const timkiem = await this.prisma.giangvien.findFirst({
+        where: { magiangvien, matkhau }
+      });
+
+      // 3. Không tìm thấy hoặc sai mật khẩu
+      if (!timkiem) {
+        console.log("Không tìm thấy sinh viên hoặc sai mật khẩu:", { magiangvien });
+        return { result: 'no', message: 'Sai tài khoản hoặc mật khẩu' };
+      }
+
+      // 4. Thành công
+      console.log("Đăng nhập thành công, thông tin sinh viên:", timkiem);
+
+      return { result: 'oke', ketqua: timkiem };
+    } catch (error) {
+      // 5. Bắt lỗi bất ngờ
+      console.error("Lỗi đăng nhập:", error);
+      return { result: 'error', message: 'Đã xảy ra lỗi, vui lòng thử lại sau' };
+    }
+  }
 
 
 }

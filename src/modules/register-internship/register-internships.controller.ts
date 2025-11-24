@@ -82,8 +82,8 @@ export class RegisterInternshipController {
     return this.usersService.AssignInstructors(Data);
   }
 
-  @Put('report-document')
-  async ReportDocument(@Body() Data: ReportDocument) {
-    return this.usersService.ReportDocument(Data);
-  }
+//   @Put('report-document')
+//   async ReportDocument(@Body() Data: ReportDocument) {
+//     return this.usersService.ReportDocument(Data);
+//   }
 }

@@ -73,10 +73,10 @@ export class ReportDocumentsService {
   }
 
   // CREATE new company
-  async createauto(hanbaocao: Date) {
+  async createauto() {
     const macongty = await this.generateCongTy();
     return this.prisma.tailieubaocao.create({
-      data: { matailieu: macongty, hanbaocao }
+      data: { matailieu: macongty }
     });
   }
 

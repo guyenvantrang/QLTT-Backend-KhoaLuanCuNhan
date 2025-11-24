@@ -1,0 +1,34 @@
+✅ 1. TẠO 2 KHÁCH HÀNG, 3 SẢN PHẨM, 2 ĐƠN HÀNG
+HSET customer:001 name "Nguyen Van A" phone "0901000111" address "HCM" region "South"
+HSET customer:002 name "Tran Thi B" phone "0902000222" address "Ha Noi" region "North"
+
+
+HSET product:101 name "Laptop" price 15000000 stock 10
+HSET product:102 name "Phone"  price 8000000 stock 20
+HSET product:103 name "Mouse"  price 200000 stock 50
+
+HSET order:001 customer_id 001 date "2025-05-15" total 15800000 status "pending"
+HSET order:002 customer_id 002 date "2025-05-15" total 8000000  status "pending"
+
+
+✅ 2. LIÊN KẾT SẢN PHẨM VỚI ĐƠN HÀNG (LIST)
+RPUSH order:001:items 101 103
+RPUSH order:002:items 102
+
+✅ 3. LIÊN KẾT ĐƠN HÀNG VỚI KHÁCH HÀNG (SET)
+SADD customer:001:orders 001
+SADD customer:002:orders 002
+
+✅ 4. TẠO THÔNG TIN GIAO HÀNG
+HSET delivery:001 shipper "GHTK" ship_date "2025-05-15" status "shipping"
+HSET delivery:002 shipper "GHN"  ship_date "2025-05-15" status "pending"
+
+✅ 5. TẠO BẢNG XẾP HẠNG THEO TỔNG CHI TIÊU (Sorted Set)
+ZADD leaderboard:spending 15800000 "customer:001"
+ZADD leaderboard:spending 8000000  "customer:002"
+
+✅ 6. HIỂN THỊ TOP KHÁCH HÀNG CÓ TỔNG CHI CAO NHẤT
+ZREVRANGE leaderboard:spending 0 -1 WITHSCORES
+
+✅ 7. THIẾT LẬP TTL 7 NGÀY CHO DELIVERY order001
+EXPIRE delivery:001 604800

@@ -66,7 +66,7 @@ export class TeacherController {
     return this.teacherService.countPages(limit);
   }
 
-    // GET total pages
+  // GET total pages
   @ApiOperation({ summary: 'Get total pages for teachers' })
   @Get('lay-giang-vien-phan-bo')
   async LayGiangVienPhanBo() {
@@ -78,5 +78,10 @@ export class TeacherController {
   @Get('full/:magiangvien')
   async getFullInfo(@Param('magiangvien') magiangvien: string) {
     return await this.teacherService.getLecturerDetails(magiangvien);
+  }
+
+  @Get('dang-nhap-giangvien/:magiangvien/:matkhau')
+  async sinhviendangnhap(@Param('magiangvien') magiangvien: string, @Param('matkhau') matkhau: string) {
+    return this.teacherService.sinhviendangnhap(magiangvien, matkhau);
   }
 }

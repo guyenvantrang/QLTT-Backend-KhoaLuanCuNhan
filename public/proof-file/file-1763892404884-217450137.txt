@@ -1,0 +1,25 @@
+1. Trợ lý AI pháp lý với cơ chế phát hiện và cảnh báo ảo giác
+
+VN: Xây dựng hệ thống trợ lý pháp lý dùng LLM để trả lời các câu hỏi về luật, nhưng tích hợp mô-đun kiểm chứng bằng cách so sánh câu trả lời với cơ sở dữ liệu văn bản pháp luật chính thống. Khi phát hiện thông tin sai lệch (hallucination), hệ thống tự động cảnh báo và gợi ý nguồn tài liệu chính xác.
+
+2. Công cụ hỗ trợ bác sĩ với cơ chế “Double AI Check”
+
+Khi bác sĩ dùng AI để tra cứu thông tin bệnh/thuốc, hệ thống sẽ chạy song song 2 mô hình: một LLM đưa ra câu trả lời, một bộ phát hiện kiểm chứng so với cơ sở dữ liệu y khoa (PubMed, WHO, FDA). Nếu phát hiện khác biệt, hệ thống đánh dấu và yêu cầu kiểm tra thủ công.
+
+3. Dashboard giám sát độ tin cậy của Chatbot doanh nghiệp
+
+Nền tảng theo dõi các phản hồi từ Chatbot (CSKH, bán hàng), áp dụng mô hình phát hiện hallucination dựa trên fact-checking API và so khớp với knowledge base nội bộ của doanh nghiệp. Mỗi câu trả lời được gán một chỉ số “độ tin cậy” để quản trị viên giám sát.
+
+4. Công cụ kiểm chứng AI cho báo chí và truyền thông
+
+Khi phóng viên dùng AI để viết bài, hệ thống sẽ kiểm tra ngữ liệu do AI sinh ra, phát hiện đoạn văn “ảo giác” (thông tin không tồn tại, sai nguồn) bằng cách đối chiếu với dữ liệu thời gian thực từ API tin tức (Reuters, AP, Google Fact-Check).
+
+5.Plugin “Anti-Hallucination” cho ChatGPT/LLM API
+
+VN: Xây dựng một plugin trung gian, khi người dùng gọi API LLM, plugin sẽ chạy thêm bước kiểm chứng:
+
+Fact-check với cơ sở dữ liệu mở (Wikidata, Google Knowledge Graph).
+
+Dùng mô hình phân loại (BERT/DeBERTa) để đánh giá xác suất câu trả lời chứa hallucination.
+
+Nếu rủi ro cao → cảnh báo hoặc yêu cầu AI đưa nguồn.

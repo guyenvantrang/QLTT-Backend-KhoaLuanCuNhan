@@ -27,7 +27,7 @@ export class InterviewStatusController {
 
   // UPDATE existing company
   @ApiOperation({ summary: 'Cập nhật tình trạng' })
-  @Patch('update-status/:matinhtrang')
+  @Patch('update-status/:madot/:madotphanbo/:masv/:matinhtrang')
   update(@Param('madot') madot: string, @Param('madotphanbo') madotphanbo: string,
     @Param('masv') masv: string, @Param('matinhtrang') matinhtrang: string, @Body() dto: UpdateInterviewStatus) {
     return this.usersService.update(madot, madotphanbo, masv, matinhtrang, dto);
