@@ -7,11 +7,6 @@ export class CreateCompanyUntroductionDto {
   @IsString()
   magiangvien?: string;
 
-  @ApiPropertyOptional({ description: 'Company category/type' })
-  @IsOptional()
-  @IsString()
-  ngaydexuat?: Date;
-
   @ApiPropertyOptional({ description: 'id teacher' })
   @IsOptional()
   @IsString()

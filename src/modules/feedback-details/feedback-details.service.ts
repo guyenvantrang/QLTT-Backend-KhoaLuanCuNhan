@@ -40,6 +40,9 @@ export class FeedbackDetailsService {
   async capnhatchitietphanhoi(data: any) {
     return await this.prisma.chitietphanhoi.update({ where: { mactph: data.mactph, maphanhoi: data.maphanhoi }, data })
   }
+  async giangvientraloiphanhoi(mactph: string, traloiph: string) {
+    return await this.prisma.chitietphanhoi.update({ where: { mactph: mactph }, data: { traloiph } })
+  }
   async xoachitietphanhoi(mactph: string) {
     return await this.prisma.chitietphanhoi.delete({ where: { mactph } })
   }

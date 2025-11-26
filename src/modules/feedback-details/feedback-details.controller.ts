@@ -38,6 +38,12 @@ export class FeedbackDetailsController {
     return this.feedbackDetailsService.capnhatchitietphanhoi(data);
   }
 
+    // Cập nhật chi tiết phản hồi
+  @Put('giang-vien-tra-loi-phan-hoi/:mactph/:traloiph')
+  giangvientraloiphanhoi(@Param ('mactph') mactph:string ,@Param('traloiph') traloiph:string ) {
+    return this.feedbackDetailsService.giangvientraloiphanhoi(mactph,traloiph);
+  }
+
   // Xóa chi tiết phản hồi
   @Delete('delete/:mactph')
   delete(@Param('mactph') mactph: string) {

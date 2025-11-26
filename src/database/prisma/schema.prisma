@@ -81,6 +81,7 @@ model congtythuctap {
   hoatdong         String?
   lat              Float?
   long             Float?
+  matkhau          String?
   chitietdotphanbo chitietdotphanbo[]
   dangkythuctap    dangkythuctap[]
   gioithieucongty  gioithieucongty[]

@@ -1,5 +1,6 @@
-import { IsString, IsOptional, IsEmail } from 'class-validator';
+import { IsString, IsOptional, IsEmail, IsNumber } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 
 export class CreateCompanyDto {
   @ApiProperty({ description: 'Company name' })
@@ -40,4 +41,16 @@ export class CreateCompanyDto {
   @IsOptional()
   @IsString()
   hoatdong?: string;
+
+  @ApiPropertyOptional({ description: 'Latitude of company', type: Number })
+  @IsOptional()
+  @Type(() => Number) // Chuyển string -> number khi nhận từ request
+  @IsNumber({}, { message: 'lat must be a number' })
+  lat?: number;
+
+  @ApiPropertyOptional({ description: 'Longitude of company', type: Number })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({}, { message: 'long must be a number' })
+  long?: number;
 }

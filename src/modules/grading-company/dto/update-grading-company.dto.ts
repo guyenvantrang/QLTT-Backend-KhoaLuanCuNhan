@@ -6,10 +6,6 @@ export class UpdateCompanyGradesDto {
 
   @ApiProperty({ description: 'Company name' })
   @IsString()
-  macongtychandiem: string;
-
-  @ApiProperty({ description: 'Company name' })
-  @IsString()
   congviecduocgiao: string;
 
   @ApiProperty({ description: 'Company name' })

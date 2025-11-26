@@ -28,31 +28,61 @@ export class GradingCompanyService {
     return this.prisma.congtychamchiem.findMany();
   }
 
-  getById( macongtychamdiem: string) {
+  getById(macongtychamdiem: string) {
     return this.prisma.congtychamchiem.findUnique({
-      where: { macongtychamdiem  },
+      where: { macongtychamdiem },
     });
   }
   // CREATE new company
-    async create() {
-      const madiem = await this.generateCongTy();
-      return this.prisma.congtychamchiem.create({
-        data: { macongtychamdiem: madiem }
-      });
+  async create() {
+    const madiem = await this.generateCongTy();
+    return this.prisma.congtychamchiem.create({
+      data: { macongtychamdiem: madiem }
+    });
+  }
+
+  // UPDATE company
+  // update(dto: UpdateCompanyGradesDto) {
+  //   return this.prisma.giangvienchamdiem.update({
+  //     where: { madiem: dto.macongtychandiem },
+  //     data: dto,
+  //   });
+  // }
+
+  // DELETE company
+  remove(macongtychamdiem: string) {
+    return this.prisma.congtychamchiem.delete({
+      where: { macongtychamdiem },
+    });
+  }
+  async congtydangnhap(masothue: string, matkhau: string) {
+    const timkiem = await this.prisma.congtythuctap.findFirst({ where: { masothue, matkhau } })
+    if (!timkiem) {
+      return { result: "no" }
     }
-  
-    // UPDATE company
-    update(dto: UpdateCompanyGradesDto) {
-      return this.prisma.giangvienchamdiem.update({
-        where: { madiem: dto.macongtychandiem },
-        data: dto,
-      });
-    }
-  
-    // DELETE company
-    remove(macongtychamdiem: string) {
-      return this.prisma.congtychamchiem.delete({
-        where: { macongtychamdiem },
-      });
-    }
+    return { result: "oke", data: timkiem }
+  }
+
+  laydanhsachchamdiem(macongty: string) {
+    return this.prisma.congtythuctap.findFirst({
+      where: { macongty },
+      include: {
+        dangkythuctap: {
+          include: {
+            sinhvien: true,
+            dotthuctap: true,
+            congtychamchiem:true
+          }
+        }
+      }
+    });
+  }
+  async congtychamdiem(macongtychamdiem: string, data: any) {
+
+    return await this.prisma.congtychamchiem.update({
+      where: { macongtychamdiem },
+      data
+    });
+  }
+
 }

@@ -65,14 +65,16 @@ export class CompanyIntroductionService {
       GTCT.madexuat = await this.generateRecommondation();
       const newCompany = await this.CompanyService.create(CTTT);
       // Tạo bản ghi giới thiệu công ty
+      const today = new Date().toISOString();
       const newGTCT = await this.prisma.gioithieucongty.create({
         data: {
           madexuat: GTCT.madexuat,
           magiangvien: GTCT.magiangvien,
           macongty: newCompany.macongty,
           trangthai: '0',
-          ngaydexuat: GTCT.ngaydexuat,
-          mota: GTCT.mota
+          ngaydexuat: today,
+          mota: GTCT.mota,
+          
         },
       });
       return { result: 'oke' }
