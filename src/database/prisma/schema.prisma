@@ -82,6 +82,7 @@ model congtythuctap {
   lat              Float?
   long             Float?
   matkhau          String?
+  linhvuc          String?
   chitietdotphanbo chitietdotphanbo[]
   dangkythuctap    dangkythuctap[]
   gioithieucongty  gioithieucongty[]
@@ -141,12 +142,21 @@ model giangvien {
 }
 
 model giangvienchamdiem {
-  madiem          String          @id(map: "pk_gvcd") @db.VarChar(50)
-  nhanxettrinhbay String?
-  nhanxetbaocao   String?
-  diemtrinhbay    Float?
-  diembaocao      Float?
-  dangkythuctap   dangkythuctap[]
+  madiem             String          @id(map: "pk_gvcd") @db.VarChar(50)
+  nhanxettrinhbay    String?
+  nhanxetbaocao      String?
+  muctieuthuctap     Float?
+  gioithieudonvi     Float?
+  vitricongviec      Float?
+  vandungkienthuc    Float?
+  phuongphapthuchien Float?
+  yeucaocongviec     Float?
+  baocaothuctap      Float?
+  thuyettrinh        Float?
+  traloicauhoi       Float?
+  ythuckyluat        Float?
+  kienthucthuctien   Float?
+  dangkythuctap      dangkythuctap[]
 }
 
 model gioithieucongty {
@@ -189,6 +199,7 @@ model sinhvien {
   lat           Float?
   long          Float?
   matkhau       String?
+  chuyennganh   String?
   dangkythuctap dangkythuctap[]
 }
 
@@ -213,68 +224,53 @@ model tinhtrangphongvan {
   @@id([madot, madotphanbo, masv, matinhtrang], map: "pk_ttpv")
 }
 
-model chitietnhomquyen {
-  manguoidung String    @db.VarChar(50)
-  manhomquyen String    @db.VarChar(50)
-  machucnang  String    @db.VarChar(50)
-  matrang     String    @db.VarChar(50)
-  chucnang    chucnang  @relation(fields: [machucnang], references: [machucnang], onDelete: NoAction, onUpdate: NoAction)
-  nguoidung   nguoidung @relation(fields: [manguoidung], references: [manguoidung], onDelete: NoAction, onUpdate: NoAction)
-  nhomquyen   nhomquyen @relation(fields: [manhomquyen], references: [manhomquyen], onDelete: NoAction, onUpdate: NoAction)
-  trangweb    trangweb  @relation(fields: [matrang], references: [matrang], onDelete: NoAction, onUpdate: NoAction)
-
-  @@id([manguoidung, manhomquyen, machucnang, matrang])
-}
-
 model chucnang {
-  machucnang       String             @id @db.VarChar(50)
-  matrang          String?            @db.VarChar(50)
-  matruycap        String?            @db.VarChar(50)
-  tenchucnang      String?            @db.VarChar(100)
-  mota             String?
-  ngaytao          DateTime?          @db.Date
-  ngaycapnhat      DateTime?          @db.Date
-  chitietnhomquyen chitietnhomquyen[]
-  trangweb         trangweb?          @relation(fields: [matrang], references: [matrang], onDelete: NoAction, onUpdate: NoAction)
+  machucnang               String                     @id @db.VarChar(50)
+  trangtruycap             String?                    @db.VarChar(50)
+  matruycap                String?                    @db.VarChar(50)
+  tenchucnang              String?                    @db.VarChar(100)
+  mota                     String?
+  ngaytao                  DateTime?                  @db.Date
+  ngaycapnhat              DateTime?                  @db.Date
+  chitietnhomquyenchucnang chitietnhomquyenchucnang[]
 }
 
 model chucvu {
   machucvu    String      @id @db.VarChar(50)
   tenchucvu   String?     @db.VarChar(100)
   mota        String?
+  ngaytao     String?     @db.VarChar(50)
   ngaycapnhat DateTime?   @db.Date
-  ngaytao     DateTime?   @db.Date
   nguoidung   nguoidung[]
 }
 
 model nguoidung {
-  manguoidung      String             @id @db.VarChar(50)
-  machucvu         String?            @db.VarChar(50)
-  tennguoidung     String?            @db.VarChar(100)
-  taikhoan         String?            @db.VarChar(100)
-  matkhau          String?            @db.VarChar(100)
-  chitietnhomquyen chitietnhomquyen[]
-  chucvu           chucvu?            @relation(fields: [machucvu], references: [machucvu], onDelete: NoAction, onUpdate: NoAction)
+  manguoidung               String                      @id @db.VarChar(50)
+  machucvu                  String?                     @db.VarChar(50)
+  tennguoidung              String?                     @db.VarChar(100)
+  taikhoan                  String?                     @db.VarChar(100)
+  matkhau                   String?                     @db.VarChar(100)
+  chitietnhomquyennguoidung chitietnhomquyennguoidung[]
+  chucvu                    chucvu?                     @relation(fields: [machucvu], references: [machucvu], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model nhomquyen {
-  manhomquyen      String             @id @db.VarChar(50)
-  tennhom          String?            @db.VarChar(100)
-  mota             String?
-  ngaytao          DateTime?          @db.Date
-  ngaysua          DateTime?          @db.Date
-  chitietnhomquyen chitietnhomquyen[]
+  manhomquyen               String                      @id @db.VarChar(50)
+  tennhom                   String?                     @db.VarChar(100)
+  mota                      String?
+  ngaytao                   DateTime?                   @db.Date
+  ngaysua                   DateTime?                   @db.Date
+  chitietnhomquyenchucnang  chitietnhomquyenchucnang[]
+  chitietnhomquyennguoidung chitietnhomquyennguoidung[]
 }
 
 model trangweb {
-  matrang          String             @id @db.VarChar(50)
-  tentrang         String?            @db.VarChar(100)
-  mota             String?
-  diachitruycap    String?            @db.VarChar(255)
-  ngaytao          DateTime?          @db.Date
-  ngaycapnhat      DateTime?          @db.Date
-  chitietnhomquyen chitietnhomquyen[]
-  chucnang         chucnang[]
+  matrang       String    @id @db.VarChar(50)
+  tentrang      String?   @db.VarChar(100)
+  mota          String?
+  diachitruycap String?   @db.VarChar(255)
+  ngaytao       DateTime? @db.Date
+  ngaycapnhat   DateTime? @db.Date
 }
 
 model xetduyetsinhvien {
@@ -296,4 +292,22 @@ model thongbao {
   duongdanfilecongvan String?
   duongdanfiletailieu String?
   ngaytao             DateTime? @db.Timestamp(6)
+}
+
+model chitietnhomquyenchucnang {
+  machucnang  String    @db.VarChar(50)
+  manhomquyen String    @db.VarChar(50)
+  chucnang    chucnang  @relation(fields: [machucnang], references: [machucnang], onDelete: NoAction, onUpdate: NoAction)
+  nhomquyen   nhomquyen @relation(fields: [manhomquyen], references: [manhomquyen], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([machucnang, manhomquyen])
+}
+
+model chitietnhomquyennguoidung {
+  manguoidung String    @db.VarChar(50)
+  manhomquyen String    @db.VarChar(50)
+  nguoidung   nguoidung @relation(fields: [manguoidung], references: [manguoidung], onDelete: NoAction, onUpdate: NoAction)
+  nhomquyen   nhomquyen @relation(fields: [manhomquyen], references: [manhomquyen], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([manguoidung, manhomquyen])
 }

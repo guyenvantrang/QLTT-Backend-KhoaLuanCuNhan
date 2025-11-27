@@ -18,9 +18,9 @@ export class StudentService {
     return { dulieu, totalPages }
   }
 
-  getById(masv: string) {   // Get by ID
+  getById(masv: string) {
     return this.prisma.sinhvien.findUnique({
-      where: { masv },
+      where: { masv }, include: { dangkythuctap: { include: { giangvienchamdiem: true, giangvien: true } } },
     });
   }
 
@@ -160,8 +160,8 @@ export class StudentService {
 
 
 
-  create(data: any) {   // Create new student
-    data.matkhau = data.masv + '@123'; // Tạo mật khẩu mặc định
+  create(data: any) {
+    data.matkhau = data.masv + '@123';
     return this.prisma.sinhvien.create({ data });
   }
 
@@ -222,12 +222,14 @@ export class StudentService {
       where: {
         dangkythuctap: {
           some: {
-            madot: madot,      // lọc theo đợt phân bổ nếu cần
-            macongty: { not: null }, // công ty không null
-            magiangvien: null,       // giảng viên chưa gán
+            madot: madot,
+            macongty: { not: null },
+            magiangvien: null,
           },
+
         },
       },
+      include: { dangkythuctap: true }
     });
   }
 

@@ -42,6 +42,11 @@ export class CreateCompanyDto {
   @IsString()
   hoatdong?: string;
 
+  @ApiPropertyOptional({ description: 'Company category/type' })
+  @IsOptional()
+  @IsString()
+  linhvuc?: string;
+
   @ApiPropertyOptional({ description: 'Latitude of company', type: Number })
   @IsOptional()
   @Type(() => Number) // Chuyển string -> number khi nhận từ request

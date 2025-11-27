@@ -40,4 +40,9 @@ export class UpdateCompanyDto {
   @IsOptional()
   @IsString()
   hoatdong?: string;
+
+  @ApiPropertyOptional({ description: 'Company category/type' })
+  @IsOptional()
+  @IsString()
+  linhvuc?: string;
 }

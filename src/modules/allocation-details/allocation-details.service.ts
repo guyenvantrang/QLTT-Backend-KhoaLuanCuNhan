@@ -2,6 +2,7 @@ import { Injectable, UploadedFile } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { InterviewStatusService } from "./../interview-status/interview-status.service"
 import * as path from 'path';
+import { AllocateRequestDto, StudentDto } from './dto/create-allocation-detail.dto';
 
 @Injectable()
 export class AllocationDetailsService {
@@ -83,5 +84,44 @@ export class AllocationDetailsService {
     return { result: "oke", message: "Cập nhật thành công", data: updated };
   }
 
+  async allocateByLecturer(request: AllocateRequestDto) {
+    const { lecturers, students } = request;
+
+    // Khởi tạo map giảng viên -> danh sách sinh viên
+    const gvAssignments: Record<string, StudentDto[]> = {};
+    lecturers.forEach((gv) => (gvAssignments[gv.magiangvien] = []));
+
+    // Phân bổ sinh viên
+    for (const sv of students) {
+      // Giảng viên có công ty trùng
+      const candidates = lecturers.filter(gv => gv.listCongTy.includes(sv.macongty));
+
+      let targetGv: string;
+
+      if (candidates.length > 0) {
+        // chọn giảng viên ít sinh viên nhất
+        targetGv = candidates.reduce((prev, curr) =>
+          gvAssignments[prev.magiangvien].length <= gvAssignments[curr.magiangvien].length
+            ? prev
+            : curr
+        ).magiangvien;
+      } else {
+        // nếu không trùng công ty, gán giảng viên ít sinh viên nhất
+        targetGv = lecturers.reduce((prev, curr) =>
+          gvAssignments[prev.magiangvien].length <= gvAssignments[curr.magiangvien].length
+            ? prev
+            : curr
+        ).magiangvien;
+      }
+
+      gvAssignments[targetGv].push(sv);
+    }
+
+    return {
+      result: 'oke',
+      message: 'Phân bổ sinh viên thành công (chỉ trả về dữ liệu)',
+      assignments: gvAssignments,
+    };
+  }
 
 }

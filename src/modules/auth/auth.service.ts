@@ -102,18 +102,13 @@ export class AuthService {
     }
 
 
-    // async Login(taikhoan: string, matkhau: string) {
-    //     const xacthuc = await this.prisma.nguoidung.findFirst({ where: { taikhoan, matkhau } });
 
-    //     if (!xacthuc) {
-    //         return { result: "No" }
-    //     }
-    //     return { result: "oke" }
-    // }
-    // quản lý chức vụ  
+
+
+
     async addChucVu(data: any) {
         data.machucvu = await this.generatechucvu();
-        data.ngaytao = new Date();
+        data.ngaytao = new Date().toISOString();
         return this.prisma.chucvu.create({ data });
     }
 
@@ -126,28 +121,7 @@ export class AuthService {
         return this.prisma.chucvu.delete({ where: { machucvu } });
     }
     async getFullChucVu() {
-        return this.prisma.chucvu.findMany({
-            include: {
-                // 1) Liên kết trực tiếp: Người dùng thuộc chức vụ
-                nguoidung: {
-                    include: {
-                        // 2) Liên kết gián tiếp:
-                        // Người dùng → Chi tiết nhóm quyền → Nhóm quyền
-                        chitietnhomquyen: {
-                            include: {
-                                nhomquyen: true,
-
-                                // 3) Chức năng được cấp quyền
-                                chucnang: true,
-
-                                // 4) Trang web liên quan đến chức năng
-                                trangweb: true
-                            }
-                        }
-                    }
-                }
-            }
-        });
+        return this.prisma.chucvu.findMany();
     }
 
     // Người dùng 
@@ -176,80 +150,14 @@ export class AuthService {
     async getFullUsers() {
         return this.prisma.nguoidung.findMany({
             include: {
-                // 1) Chức vụ người dùng
                 chucvu: true,
-
-                // 2) Chi tiết nhóm quyền (liên kết trực tiếp)
-                chitietnhomquyen: {
+                chitietnhomquyennguoidung: {
                     include: {
-                        // 3) Nhóm quyền (gián tiếp)
-                        nhomquyen: true,
-
-                        // 4) Chức năng (gián tiếp)
-                        chucnang: true,
-
-                        // 5) Trang web của chức năng (gián tiếp)
-                        trangweb: true
-                    }
-                }
-            }
-        });
-    }
-    async findUserByCredentials(taikhoan: string, matkhau: string) {
-        return this.prisma.nguoidung.findFirst({
-            where: {
-                taikhoan: taikhoan,
-                matkhau: matkhau
-            },
-            include: {
-                chucvu: true,
-
-                chitietnhomquyen: {
-                    include: {
-                        nhomquyen: true,
-                        chucnang: true,
-                        trangweb: true
-                    }
-                }
-            }
-        });
-    }
-
-
-
-    // Quản lý trang web 
-    async addTrangWeb(data: any) {
-        data.ngaytao = new Date();
-        data.ngaycapnhat = new Date;
-        data.matrang = await this.generatetrangweb();
-        return this.prisma.trangweb.create({ data });
-    }
-
-    updateTrangWeb(matrang: string, data: any) {
-        data.ngaycapnhat = new Date;
-        return this.prisma.trangweb.update({ where: { matrang }, data });
-    }
-
-    deleteTrangWeb(matrang: string) {
-        return this.prisma.trangweb.delete({ where: { matrang } });
-    }
-    async getFullTrangWeb() {
-        return this.prisma.trangweb.findMany({
-            include: {
-                // 1) Liên kết trực tiếp → Chức năng
-                chucnang: {
-                    include: {
-                        // 2) Liên kết gián tiếp → Chi tiết nhóm quyền của chức năng
-                        chitietnhomquyen: {
+                        nhomquyen: {
                             include: {
-                                // 3) Nhóm quyền
-                                nhomquyen: true,
-
-                                // 4) Người dùng thuộc nhóm quyền (gián tiếp 2 lớp)
-                                nguoidung: {
+                                chitietnhomquyenchucnang: {
                                     include: {
-                                        // 5) Chức vụ người dùng
-                                        chucvu: true
+                                        chucnang: true
                                     }
                                 }
                             }
@@ -259,6 +167,32 @@ export class AuthService {
             }
         });
     }
+
+    async findUserByCredentials(taikhoan: string, matkhau: string) {
+        return this.prisma.nguoidung.findFirst({
+            where: {
+                taikhoan,
+                matkhau
+            },
+            include: {
+                chucvu: true,
+                chitietnhomquyennguoidung: {
+                    include: {
+                        nhomquyen: {
+                            include: {
+                                chitietnhomquyenchucnang: {
+                                    include: {
+                                        chucnang: true,
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
 
     // quản lý chức năng 
     async addChucNang(data: any) {
@@ -274,31 +208,7 @@ export class AuthService {
         return this.prisma.chucnang.delete({ where: { machucnang } });
     }
     async getFullChucNang() {
-        return this.prisma.chucnang.findMany({
-            include: {
-                // 1. Liên kết trực tiếp → Trang Web
-                trangweb: true,
-
-                // 2. Liên kết trực tiếp → Chi tiết nhóm quyền
-                chitietnhomquyen: {
-                    include: {
-                        // 3. Liên kết gián tiếp → Nhóm quyền
-                        nhomquyen: true,
-
-                        // 4. Liên kết gián tiếp → Người dùng trong chi tiết nhóm quyền
-                        nguoidung: {
-                            include: {
-                                // 5. Liên kết gián tiếp → Chức vụ người dùng
-                                chucvu: true
-                            }
-                        },
-
-                        // 6. Liên kết gián tiếp → Trang web (qua mã trang)
-                        trangweb: true
-                    }
-                }
-            }
-        });
+        return this.prisma.chucnang.findMany();
     }
 
     // quản lý nhóm quyền 
@@ -314,70 +224,67 @@ export class AuthService {
     deleteNhomQuyen(manhomquyen: string) {
         return this.prisma.nhomquyen.delete({ where: { manhomquyen } });
     }
+
     async getFullNhomQuyen() {
         return this.prisma.nhomquyen.findMany({
             include: {
-                // 1) Liên kết trực tiếp → Chi tiết nhóm quyền
-                chitietnhomquyen: {
+                chitietnhomquyennguoidung: {
                     include: {
-                        // 2) Liên kết gián tiếp → Chức năng
-                        chucnang: true,
-
-
-                        // 3) Liên kết gián tiếp → Trang web
-                        trangweb: true,
-
-                        // 4) Liên kết gián tiếp → Người dùng
                         nguoidung: {
                             include: {
-                                // 5) Liên kết gián tiếp → Chức vụ người dùng
                                 chucvu: true
                             }
                         }
+                    }
+                },
+                chitietnhomquyenchucnang: {
+                    include: {
+                        chucnang: true
                     }
                 }
             }
         });
     }
 
-    // quản lý chi tiết nhóm quyền 
-    addChiTietNhomQuyen(data: any) {
-        return this.prisma.chitietnhomquyen.create({ data });
+    // quản lý chi tiết nhóm quyền người dùng 
+    addChiTietNhomQuyenNguoiDung(data: any) {
+        return this.prisma.chitietnhomquyennguoidung.create({ data });
     }
 
-    updateChiTietNhomQuyen(machucnang: string, manguoidung: string, manhomquyen: string, matrang: string) {
-        return this.prisma.chitietnhomquyen.update({
-            where: {
-                manguoidung_manhomquyen_machucnang_matrang: { machucnang, manguoidung, manhomquyen, matrang }
-            }, data: { machucnang, manguoidung, manhomquyen, matrang }
-        });
-    }
-
-    deleteChiTietNhomQuyen(machucnang: string, manguoidung: string, manhomquyen: string, matrang: string) {
-        return this.prisma.chitietnhomquyen.delete({
+    deleteChiTietNhomQuyenNguoiDung(manguoidung: string, manhomquyen: string) {
+        return this.prisma.chitietnhomquyennguoidung.delete({
             where:
-                { manguoidung_manhomquyen_machucnang_matrang: { machucnang, manguoidung, manhomquyen, matrang } }
+                { manguoidung_manhomquyen: { manguoidung, manhomquyen } }
         });
     }
-    async getFullChiTietNhomQuyen() {
-        return this.prisma.chitietnhomquyen.findMany({
+    async getFullChiTietNhomQuyenNguoiDung() {
+        return this.prisma.chitietnhomquyennguoidung.findMany({
             include: {
-                // 1) Người dùng
                 nguoidung: {
                     include: {
                         chucvu: true
                     }
                 },
-
-                // 2) Nhóm quyền
-                nhomquyen: true,
-
-                // 3) Chức năng
-                chucnang: true,
-
-                // 4) Trang web
-                trangweb: true
             }
+        });
+    }
+
+    // quản lý chi tiết nhóm quyền chucnang
+    addChiTietNhomQuyenChucNang(data: any) {
+        return this.prisma.chitietnhomquyenchucnang.create({ data });
+    }
+
+    deleteChiTietNhomQuyenChucNang(manhomquyen: string, machucnang: string) {
+        return this.prisma.chitietnhomquyenchucnang.delete({
+            where:
+                { machucnang_manhomquyen: { machucnang, manhomquyen } }
+        });
+    }
+    async getFullChiTietChucNang() {
+        return this.prisma.chitietnhomquyenchucnang.findMany({
+            include: {
+                chucnang: true
+            },
         });
     }
 }

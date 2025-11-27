@@ -145,7 +145,7 @@ export class TeacherService {
 
 
   laygiangviendephanbo() {
-    return this.prisma.giangvien.findMany({ where: { trangthai: '1' } })
+    return this.prisma.giangvien.findMany({ where: { trangthai: '1' },include:{gioithieucongty:{include :{congtythuctap:true}}} })
   }
 
 

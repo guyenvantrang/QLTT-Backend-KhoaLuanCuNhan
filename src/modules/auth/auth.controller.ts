@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Post, Put, Delete, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ManageDto, ChucVuDto, NguoiDungDto, TrangWebDto, ChucNangDto, NhomQuyenDto, ChiTietNhomQuyenDto } from './dto/auth.dto';
+import { ChucVuDto, NguoiDungDto, ChucNangDto, NhomQuyenDto, ChiTietNhomQuyenChucNangDto , ChiTietNhomQuyenNguoiDungDto } from './dto/auth.dto';
 
 @ApiTags('Auth & Manage')
 @Controller('Auth')
@@ -59,31 +59,7 @@ export class AuthController {
         return this.usersService.getFullUsers();
     }
 
-    // -------------------- Trang web --------------------
-    @ApiOperation({ summary: 'Thêm trang web' })
-    @Post('TrangWeb')
-    @ApiBody({ type: TrangWebDto })
-    addTrangWeb(@Body() data: TrangWebDto) {
-        return this.usersService.addTrangWeb(data);
-    }
-
-    @ApiOperation({ summary: 'Cập nhật trang web' })
-    @Put('TrangWeb/:matrang')
-    updateTrangWeb(@Param('matrang') matrang: string, @Body() data: TrangWebDto) {
-        return this.usersService.updateTrangWeb(matrang, data);
-    }
-
-    @ApiOperation({ summary: 'Xóa trang web' })
-    @Delete('TrangWeb/:matrang')
-    deleteTrangWeb(@Param('matrang') matrang: string) {
-        return this.usersService.deleteTrangWeb(matrang);
-    }
-
-    @ApiOperation({ summary: 'Lấy toàn bộ trang web' })
-    @Get('TrangWeb')
-    getFullTrangWeb() {
-        return this.usersService.getFullTrangWeb();
-    }
+    
 
     // -------------------- Chức năng --------------------
     @ApiOperation({ summary: 'Thêm chức năng' })
@@ -137,41 +113,52 @@ export class AuthController {
         return this.usersService.getFullNhomQuyen();
     }
 
-    // -------------------- Chi tiết nhóm quyền --------------------
-    @ApiOperation({ summary: 'Thêm chi tiết nhóm quyền' })
-    @Post('ChiTietNhomQuyen')
-    @ApiBody({ type: ChiTietNhomQuyenDto })
-    addChiTietNhomQuyen(@Body() data: ChiTietNhomQuyenDto) {
-        return this.usersService.addChiTietNhomQuyen(data);
+    // -------------------- Chi tiết nhóm  chức năng --------------------
+    @ApiOperation({ summary: 'Thêm chi tiết nhóm quyền chức năng' })
+    @Post('them-chi-tiet-nhom-quyen-chuc-nang')
+    @ApiBody({ type: ChiTietNhomQuyenChucNangDto })
+    addChiTietNhomQuyenChucNang(@Body() data: ChiTietNhomQuyenChucNangDto) {
+        return this.usersService.addChiTietNhomQuyenChucNang(data);
     }
 
-    @ApiOperation({ summary: 'Cập nhật chi tiết nhóm quyền' })
-    @Put('ChiTietNhomQuyen/:machucnang/:manguoidung/:manhomquyen/:matrang')
-    updateChiTietNhomQuyen(
+    @ApiOperation({ summary: 'Xóa chi tiết nhóm quyền chức năng' })
+    @Delete('xoa-chi-tiet-nhom-quyen-chuc-nang/:machucnang/:manhomquyen')
+    deleteChiTietNhomQuyenChucNang(
         @Param('machucnang') machucnang: string,
-        @Param('manguoidung') manguoidung: string,
         @Param('manhomquyen') manhomquyen: string,
-        @Param('matrang') matrang: string,
     ) {
-        return this.usersService.updateChiTietNhomQuyen(machucnang, manguoidung, manhomquyen, matrang);
+        return this.usersService.deleteChiTietNhomQuyenChucNang(manhomquyen, machucnang);
+    }
+    @ApiOperation({ summary: 'Lấy toàn bộ chi tiết nhóm quyền' })
+    @Get('lay-chi-tiet-nhom-quyen-chuc-nang')
+    getFullChiTietNhomQuyenChucNang() {
+        return this.usersService.getFullChiTietChucNang();
+    }
+
+    // -------------------- Chi tiết nhóm quyền --------------------
+    @ApiOperation({ summary: 'Thêm chi tiết nhóm quyền người dùng' })
+    @Post('them-chi-tiet-nhom-quyen-nguoi-dung')
+    @ApiBody({ type: ChiTietNhomQuyenNguoiDungDto })
+    addChiTietNhomQuyen(@Body() data: ChiTietNhomQuyenNguoiDungDto) {
+        return this.usersService.addChiTietNhomQuyenNguoiDung(data);
     }
 
     @ApiOperation({ summary: 'Xóa chi tiết nhóm quyền' })
-    @Delete('ChiTietNhomQuyen/:machucnang/:manguoidung/:manhomquyen/:matrang')
+    @Delete('xoa-chi-tiet-nhom-quyen-nguoi-dung/:manguoidung/:manhomquyen')
     deleteChiTietNhomQuyen(
-        @Param('machucnang') machucnang: string,
         @Param('manguoidung') manguoidung: string,
         @Param('manhomquyen') manhomquyen: string,
-        @Param('matrang') matrang: string,
     ) {
-        return this.usersService.deleteChiTietNhomQuyen(machucnang, manguoidung, manhomquyen, matrang);
+        return this.usersService.deleteChiTietNhomQuyenNguoiDung( manguoidung, manhomquyen);
+    }
+    @ApiOperation({ summary: 'Lấy toàn bộ chi tiết nhóm quyền' })
+    @Get('lay-chi-tiet-nhom-quyen-nguoi-dung')
+    getFullChiTietNhomQuyen() {
+        return this.usersService.getFullChiTietNhomQuyenNguoiDung();
     }
 
-    @ApiOperation({ summary: 'Lấy toàn bộ chi tiết nhóm quyền' })
-    @Get('ChiTietNhomQuyen')
-    getFullChiTietNhomQuyen() {
-        return this.usersService.getFullChiTietNhomQuyen();
-    }
+
+
     // -------------------- Login --------------------
     @ApiOperation({ summary: 'Đăng nhập hệ thống + trả full quyền' })
     @Get('Login/:taikhoan/:matkhau')

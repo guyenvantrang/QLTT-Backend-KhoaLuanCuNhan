@@ -40,23 +40,6 @@ export class NguoiDungDto {
   matkhau?: string;
 }
 
-export class TrangWebDto {
-  @IsOptional()
-  @IsString()
-  matrang?: string;
-
-  @IsOptional()
-  @IsString()
-  tentrang?: string;
-
-  @IsOptional()
-  @IsString()
-  mota?: string;
-
-  @IsOptional()
-  @IsString()
-  diachitruycap?: string;
-}
 
 export class ChucNangDto {
   @IsOptional()
@@ -73,7 +56,7 @@ export class ChucNangDto {
 
   @IsOptional()
   @IsString()
-  matrang?: string;
+  trangtruycap?: string;
 
   @IsOptional()
   @IsString()
@@ -94,53 +77,21 @@ export class NhomQuyenDto {
   mota?: string;
 }
 
-export class ChiTietNhomQuyenDto {
+export class ChiTietNhomQuyenNguoiDungDto {
   @IsString()
   manguoidung: string;
 
   @IsString()
   manhomquyen: string;
 
+}
+
+export class ChiTietNhomQuyenChucNangDto {
   @IsString()
   machucnang: string;
 
   @IsString()
-  matrang: string;
+  manhomquyen: string;
 
-  @IsOptional()
-  @IsBoolean()
-  xem?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  them?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  sua?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  xoa?: boolean;
 }
 
-// DTO tổng hợp để nhận dữ liệu đa mục tiêu
-export class ManageDto {
-  @IsOptional()
-  chucvu?: ChucVuDto;
-
-  @IsOptional()
-  nguoidung?: NguoiDungDto;
-
-  @IsOptional()
-  trangweb?: TrangWebDto;
-
-  @IsOptional()
-  chucnang?: ChucNangDto;
-
-  @IsOptional()
-  nhomquyen?: NhomQuyenDto;
-
-  @IsOptional()
-  chitietnhomquyen?: ChiTietNhomQuyenDto;
-}

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { AllocationDetailsService } from './allocation-details.service';
 import { ApiBody, ApiConsumes, ApiOperation } from '@nestjs/swagger';
-import { CreateAllocationDetailDto } from "./dto/create-allocation-detail.dto"
+import { AllocateRequestDto, CreateAllocationDetailDto } from "./dto/create-allocation-detail.dto"
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
@@ -65,6 +65,9 @@ export class AllocationDetailsController {
       madot, madotphanbo, masv, macongty, ketquapv, file,
     );
   }
-
+  @Post('allocate-by-lecturer')
+  async allocateByLecturer(@Body() body: AllocateRequestDto) {
+    return this.usersService.allocateByLecturer(body);
+  }
 
 }

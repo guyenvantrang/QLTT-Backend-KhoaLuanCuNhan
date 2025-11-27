@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { CompanyService } from "./../company/companys.service"
 
@@ -74,7 +74,7 @@ export class CompanyIntroductionService {
           trangthai: '0',
           ngaydexuat: today,
           mota: GTCT.mota,
-          
+
         },
       });
       return { result: 'oke' }
@@ -134,14 +134,13 @@ export class CompanyIntroductionService {
     const macompany = await this.prisma.congtythuctap.findUnique({
       where: { macongty: registration?.macongty },
     });
-    if (macompany?.phanloai === '2') {
-      return { flag: 'not-change', message: 'Công ty đã được duyệt' }
-    }
-    // Cập nhật thông tin công ty hiện tại
+ 
+
     await this.CompanyService.update(registration.macongty, companyData);
 
-    return { flag: 'success', message: 'Company information updated', macongty: registration.macongty };
+    return { flag: 'success', message: 'Company information updated', macongty: registration.macongty , linhvuc:companyData.linhvuc};
   }
+
   async xacthucthanhcong(madexuat: string, magiangvien: string, macongty: string) {
     const timkiem = await this.prisma.gioithieucongty.findFirst({ where: { macongty, madexuat, magiangvien } });
     if (!timkiem) {

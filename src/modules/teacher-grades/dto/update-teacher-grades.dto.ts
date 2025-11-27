@@ -1,28 +1,74 @@
-import { IsString, IsOptional, IsEmail, IsNumber } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsString, IsOptional, IsNumber } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
 export class UpdateTeacherGradesDto {
 
-  @ApiProperty({ description: 'Company name' })
+  @ApiProperty()
   @IsString()
   madiem: string;
 
-  @ApiProperty({ description: 'Company name' })
+  @ApiProperty()
   @IsString()
   nhanxettrinhbay: string;
 
-  @ApiProperty({ description: 'Company name' })
+  @ApiProperty()
   @IsString()
   nhanxetbaocao: string;
 
-  @ApiProperty({ description: 'Company name' })
+  // Các cột điểm bổ sung
+  @ApiProperty()
   @Type(() => Number)
   @IsNumber()
-  diemtrinhbay?: number;
+  muctieuthuctap?: number;            // 0.75
 
-  @ApiProperty({ description: 'Company name' })
+  @ApiProperty()
   @Type(() => Number)
   @IsNumber()
-  diembaocao?: number;
+  gioithieudonvi?: number;            // 0.75
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsNumber()
+  vitricongviec?: number;             // 0.5
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsNumber()
+  vandungkienthuc?: number;           // 0.5
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsNumber()
+  phuongphapthuchien?: number;        // 0.5
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsNumber()
+  yeucaocongviec?: number;            // 0.5
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsNumber()
+  baocaothuctap?: number;             // 0.5
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsNumber()
+  thuyettrinh?: number;               // 0.5
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsNumber()
+  traloicauhoi?: number;              // 0.5
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsNumber()
+  ythuckyluat?: number;               // 2.0
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsNumber()
+  kienthucthuctien?: number;          // 3.0
 }

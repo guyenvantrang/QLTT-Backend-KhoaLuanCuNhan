@@ -73,9 +73,40 @@ export class CompanyController {
 
 
 
+// ============================
+  // THỐNG KÊ TỔNG QUAN
+  // ============================
+  @ApiOperation({ summary: 'Thống kê tổng quan hệ thống' })
+  @Get('thong-ke')
+  thongke() {
+    return this.companyService.thongke();
+  }
 
+  // ============================
+  // THỐNG KÊ SƠ ĐỒ 5 ĐỢT GẦN NHẤT
+  // ============================
+  @ApiOperation({ summary: 'Thống kê số liệu 5 đợt gần nhất (tự tìm - phân bố)' })
+  @Get('thong-ke-so-do-dot')
+  thongkesododot() {
+    return this.companyService.thongkesododot();
+  }
 
-   @Get(':macongty')
+  // ============================
+  // TOP 5 CÔNG TY (PHÂN LOẠI 1) CÓ NHIỀU SINH VIÊN NHẤT
+  // ============================
+  @ApiOperation({ summary: 'Top 5 công ty (phân loại 1) có nhiều sinh viên nhất' })
+  @Get('top-5-cong-ty')
+  top5congtyNhieuSinhVien() {
+    return this.companyService.top5congtyNhieuSinhVien();
+  }
+
+  @ApiOperation({ summary: 'Lấy danh sách công ty có phân loại = 1' })
+  @Get('ds-cong-ty-phan-loai-1')
+  getCompanyPhanLoai1() {
+    return this.companyService.getCompanyPhanLoai1();
+  }
+
+  @Get(':macongty')
   async getAllDataByCompany(@Param('macongty') macongty: string) {
     const data = await this.companyService.getAllByCompany(macongty);
     return {
@@ -83,4 +114,7 @@ export class CompanyController {
       data
     };
   }
+
+
+  
 }

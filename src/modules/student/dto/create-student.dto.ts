@@ -30,4 +30,9 @@ export class CreateStudentDto {
   @IsOptional()
   @IsString()
   sdt?: string;
+
+  @ApiProperty({ description: 'Gender', required: false })
+  @IsOptional()
+  @IsString()
+  chuyennganh?: string;
 }
