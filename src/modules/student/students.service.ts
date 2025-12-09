@@ -3,10 +3,13 @@ import { PrismaClient } from '@prisma/client';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
 import { PaginationStudentDto } from './dto/pagination-student.dto';
-
+import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
+import * as fs from 'fs';
+import * as path from 'path';
 @Injectable()
 export class StudentService {
-  constructor(private readonly prisma: PrismaClient) { }
+  constructor(private readonly prisma: PrismaClient, private readonly jwtService: JwtService) { }
   // <=== Support functions ========================================================================>
 
   // <=== main functions ========================================================================>
@@ -20,8 +23,84 @@ export class StudentService {
 
   getById(masv: string) {
     return this.prisma.sinhvien.findUnique({
-      where: { masv }, include: { dangkythuctap: { include: { giangvienchamdiem: true, giangvien: true } } },
+      where: { masv }, include: { dangkythuctap: { include: { giangvienchamdiem: true, giangvien: true, congtychamchiem: true , tailieubaocao:true } } },
     });
+  }
+
+  async doimatkhau(matkhaumoi: string, matkhaucu: string, masv: string) {
+    try {
+      // 1. Lấy sinh viên theo mã (không so sánh mật khẩu trực tiếp)
+      const sv = await this.prisma.sinhvien.findFirst({ where: { masv } });
+
+      if (!sv) {
+        return { result: "no", message: "Không tìm thấy sinh viên" };
+      }
+
+      // 2. So sánh mật khẩu cũ với hash trong DB
+      const dungMatKhau = await bcrypt.compare(matkhaucu, sv.matkhau);
+      if (!dungMatKhau) {
+        return { result: "no", message: "Mật khẩu cũ không đúng" };
+      }
+
+      // 3. Hash mật khẩu mới
+      const matkhauHash = await bcrypt.hash(matkhaumoi, 10);
+
+      // 4. Cập nhật mật khẩu mới
+      await this.prisma.sinhvien.update({
+        where: { masv },
+        data: { matkhau: matkhauHash }
+      });
+
+      return { result: "ok", message: "Đổi mật khẩu thành công" };
+
+    } catch (error) {
+      console.error("Lỗi đổi mật khẩu:", error);
+      return { result: "error", message: "Lỗi server" };
+    }
+  }
+  async capnhatthongtinsinhvien(
+    masv: string,
+    email: string,
+    sdt: string,
+    diachi: string,
+    chuyennganh: string,
+    lat: number,
+    long: number
+  ) {
+    try {
+      // 1. Kiểm tra sinh viên tồn tại
+      const sv = await this.prisma.sinhvien.findFirst({ where: { masv } });
+      if (!sv) {
+        return { result: "no", message: "Không tìm thấy sinh viên" };
+      }
+
+      // 2. Kiểm tra email hoặc sdt có bị trùng với sinh viên khác không
+      const existing = await this.prisma.sinhvien.findFirst({
+        where: {
+          OR: [
+            { email },
+            { sdt }
+          ],
+          NOT: { masv } // bỏ qua sinh viên hiện tại
+        }
+      });
+
+      if (existing) {
+        return { result: "no", message: "Email hoặc số điện thoại đã tồn tại" };
+      }
+
+      // 3. Cập nhật thông tin
+      const updatedSV = await this.prisma.sinhvien.update({
+        where: { masv },
+        data: { email, sdt, diachi, chuyennganh, lat, long }
+      });
+
+      return { result: "ok", ketqua: updatedSV };
+
+    } catch (error) {
+      console.error("Lỗi cập nhật thông tin sinh viên:", error);
+      return { result: "error", message: "Đã xảy ra lỗi, vui lòng thử lại" };
+    }
   }
 
   laysinhviendephanbo(madot: string, madotphanbo: string) {
@@ -62,37 +141,34 @@ export class StudentService {
     });
   }
 
+
+
   async sinhviendangnhap(masv: string, matkhau: string) {
-    try {
-      // 1. Kiểm tra tham số
-      if (!masv || !matkhau) {
-        console.log("Tham số đăng nhập chưa đầy đủ:", { masv, matkhau });
-        return { result: 'no', message: 'Vui lòng nhập đầy đủ tài khoản và mật khẩu' };
+    const sv = await this.prisma.sinhvien.findFirst({ where: { masv } });
+
+    if (!sv) return { result: 'no', message: 'Sai tài khoản hoặc mật khẩu' };
+
+    const check = await bcrypt.compare(matkhau, sv.matkhau);
+    if (!check) return { result: 'no', message: 'Sai tài khoản hoặc mật khẩu' };
+
+    const payload = {
+      masv: sv.masv,
+      role: "student",
+    };
+
+    const token = this.jwtService.sign(payload);
+
+    return {
+      result: 'oke',
+      token,
+      user: {
+        masv: sv.masv,
+        hoten: sv.hoten,
+        email: sv.email
       }
-
-      console.log("Đang kiểm tra đăng nhập sinh viên:", { masv, matkhau: '******' });
-
-      // 2. Tìm sinh viên theo masv + matkhau
-      const timkiem = await this.prisma.sinhvien.findFirst({
-        where: { masv, matkhau }
-      });
-
-      // 3. Không tìm thấy hoặc sai mật khẩu
-      if (!timkiem) {
-        console.log("Không tìm thấy sinh viên hoặc sai mật khẩu:", { masv });
-        return { result: 'no', message: 'Sai tài khoản hoặc mật khẩu' };
-      }
-
-      // 4. Thành công
-      console.log("Đăng nhập thành công, thông tin sinh viên:", timkiem);
-
-      return { result: 'oke', ketqua: timkiem };
-    } catch (error) {
-      // 5. Bắt lỗi bất ngờ
-      console.error("Lỗi đăng nhập:", error);
-      return { result: 'error', message: 'Đã xảy ra lỗi, vui lòng thử lại sau' };
-    }
+    };
   }
+
 
 
 
@@ -160,8 +236,17 @@ export class StudentService {
 
 
 
-  create(data: any) {
-    data.matkhau = data.masv + '@123';
+  async create(data: any) {
+    // 1. Tạo mật khẩu mặc định
+    const matkhauGoc = data.masv + '@123';
+
+    // 2. Hash mật khẩu
+    const matkhauHash = await bcrypt.hash(matkhauGoc, 10);
+
+    // 3. Gán mật khẩu hash vào data
+    data.matkhau = matkhauHash;
+
+    // 4. Tạo sinh viên
     return this.prisma.sinhvien.create({ data });
   }
 
@@ -285,9 +370,129 @@ export class StudentService {
 
 
 
+  async nhanhinhanh(masv: string, file: Express.Multer.File) {
+    try {
+      if (!file) {
+        return { result: "no", message: "Không nhận được hình ảnh" };
+      }
 
+      // Tạo tên file mới
+      const ext = path.extname(file.originalname);
+      const newFileName = `${masv}_${Date.now()}${ext}`;
 
+      // Đường dẫn thư mục lưu
+      const uploadDir = path.join(process.cwd(), "public", "sinhvien");
 
+      // Nếu chưa có thư mục → tạo thư mục
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+
+      // Đường dẫn lưu file cuối
+      const savePath = path.join(uploadDir, newFileName);
+
+      // Lưu file từ bộ nhớ tạm multer vào thư mục public
+      fs.writeFileSync(savePath, file.buffer);
+
+      // Lưu đường dẫn vào DB
+      const linkAnh = `/sinhvien/${newFileName}`;
+
+      await this.prisma.sinhvien.update({
+        where: { masv },
+        data: { hinhanh: linkAnh }
+      });
+
+      return {
+        result: "ok",
+        message: "Tải ảnh thành công",
+        link: linkAnh,
+      };
+
+    } catch (error) {
+      console.error("Lỗi upload ảnh:", error);
+      return { result: "error", message: "Lỗi server khi tải ảnh" };
+    }
+  }
+  async xoaAvatar(masv: string) {
+    // 1. Lấy thông tin sinh viên từ cột 'hinhanh'
+    const sv = await this.prisma.sinhvien.findUnique({
+      where: { masv },
+      select: { hinhanh: true }, // ✅ Đúng cột
+    });
+
+    if (!sv) {
+      throw new Error("Không tìm thấy sinh viên.");
+    }
+
+    // Nếu không có ảnh thì báo thành công luôn
+    if (!sv.hinhanh) {
+      return {
+        result: "oke",
+        message: "Sinh viên chưa có ảnh để xóa.",
+      };
+    }
+
+    // 2. Xử lý đường dẫn xóa file vật lý
+    // sv.hinhanh đang có dạng "/sinhvien/tenfile.jpg"
+    // Ta cần đường dẫn tuyệt đối: root/public/sinhvien/tenfile.jpg
+    const filePath = path.join(process.cwd(), "public", sv.hinhanh); // ✅ Sửa lại đường dẫn khớp với hàm upload
+
+    try {
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath); // Xóa file
+      }
+    } catch (err) {
+      console.error("Lỗi khi xóa file vật lý:", err);
+      // Vẫn tiếp tục để xóa trong DB
+    }
+
+    // 3. Cập nhật DB: set 'hinhanh' = null
+    await this.prisma.sinhvien.update({
+      where: { masv },
+      data: { hinhanh: null }, // ✅ Sửa thành 'hinhanh' thay vì 'avatar'
+    });
+
+    return {
+      result: "oke",
+      message: "Xóa ảnh thành công.",
+    };
+  }
+  async layHinhanh(masv: string) {
+    try {
+      // Lấy thông tin sinh viên
+      const sv = await this.prisma.sinhvien.findUnique({
+        where: { masv },
+        select: { hinhanh: true }
+      });
+
+      // Không có sinh viên
+      if (!sv) {
+        return { result: "no", message: "Không tìm thấy sinh viên" };
+      }
+
+      // Chưa có ảnh
+      if (!sv.hinhanh) {
+        return { result: "no", message: "Sinh viên chưa có hình" };
+      }
+
+      // Đường dẫn file tuyệt đối trong server
+      const filePath = path.join(process.cwd(), "public", sv.hinhanh);
+
+      // Kiểm tra file có tồn tại không
+      if (!fs.existsSync(filePath)) {
+        return { result: "no", message: "File hình không tồn tại trên server" };
+      }
+
+      return {
+        result: "ok",
+        hinhanh: sv.hinhanh
+      };
+
+    } catch (error) {
+      console.error("Lỗi lấy hình:", error);
+      return { result: "error", message: "Lỗi server" };
+    }
+  }
 
 
 

@@ -1,9 +1,11 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, Put, Req, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { TeacherService } from './teachers.service';
 import { CreateTeacherDto } from './dto/create-teachers.dto';
 import { UpdateTeacherDto } from './dto/update-teachers.dto';
 import { PaginationTeacherDto } from './dto/pagination-teachers.dto';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { AuthGuard } from '@nestjs/passport';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @ApiTags('Teachers')
 @Controller('teacher')
@@ -73,15 +75,82 @@ export class TeacherController {
     return this.teacherService.laygiangviendephanbo();
   }
 
+  // PATCH update a teacher
+  @ApiOperation({ summary: 'Update teacher information by teacher ID' })
+  @Patch('/chuyendoigiangvien/:magiangvienmoi/:madot/:masv')
+  chuyendoisinhvien(
+    @Param('magiangvienmoi') magiangvienmoi: string,
+    @Param('madot') madot: string,
+    @Param('masv') masv: string,) {
+    return this.teacherService.doigiangvien(magiangvienmoi, madot, masv);
+  }
+
+  @UseGuards(AuthGuard('jwt'))
+  @Get('full')
+  async getFullInfo(@Req() req) {
+    const masvFromToken = req.user.magv;
+    return await this.teacherService.getLecturerDetails(masvFromToken);
+  }
 
 
-  @Get('full/:magiangvien')
-  async getFullInfo(@Param('magiangvien') magiangvien: string) {
-    return await this.teacherService.getLecturerDetails(magiangvien);
+
+  @UseGuards(AuthGuard('jwt'))
+  @Put('doi-mat-khau')
+  async doiMatKhau(
+    @Req() req,
+    @Body() body: { matkhaucu: string; matkhaumoi: string }
+  ) {
+    const masvFromToken = req.user.magv;
+    const { matkhaucu, matkhaumoi } = body;
+
+    // Gọi service doimatkhau
+    const result = await this.teacherService.doimatkhau(matkhaumoi, matkhaucu, masvFromToken);
+
+    return result;
+  }
+  @UseGuards(AuthGuard('jwt'))
+  @Put('cap-nhat-thong-tin')
+  async capNhatThongTin(
+    @Req() req,
+    @Body() body: { email: string; sdt: string; diachi: string; lat: number; long: number, chuyennganh: string }
+  ) {
+    const masvFromToken = req.user.magv;
+    const { email, sdt } = body;
+    const result = await this.teacherService.capnhatthongtingiangvien(
+      masvFromToken,
+      email,
+      sdt,
+    );
+
+    return result;
+  }
+
+
+  @UseGuards(AuthGuard('jwt'))
+  @Post('upload-avatar')
+  @UseInterceptors(FileInterceptor('image'))
+  uploadAvatar(
+    @Req() req,
+    @UploadedFile() file: Express.Multer.File
+  ) {
+    const masvFromToken = req.user.magv;
+    return this.teacherService.nhanhinhanh(masvFromToken, file);
+  }
+  @UseGuards(AuthGuard('jwt'))
+  @Get('get-avatar')
+  layAvatar(@Req() req,) {
+    const masvFromToken = req.user.magv;
+    return this.teacherService.layHinhanh(masvFromToken);
+  }
+  @UseGuards(AuthGuard('jwt'))
+  @Delete('delete-avatar')
+  xoaAvatar(@Req() req) {
+    const masv = req.user.magv;
+    return this.teacherService.xoaAvatar(masv);
   }
 
   @Get('dang-nhap-giangvien/:magiangvien/:matkhau')
   async sinhviendangnhap(@Param('magiangvien') magiangvien: string, @Param('matkhau') matkhau: string) {
-    return this.teacherService.sinhviendangnhap(magiangvien, matkhau);
+    return this.teacherService.giangviendangnhap(magiangvien, matkhau);
   }
 }

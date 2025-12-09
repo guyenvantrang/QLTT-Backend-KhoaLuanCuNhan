@@ -56,12 +56,31 @@ export class GradingCompanyService {
     });
   }
   async congtydangnhap(masothue: string, matkhau: string) {
-    const timkiem = await this.prisma.congtythuctap.findFirst({ where: { masothue, matkhau } })
-    if (!timkiem) {
-      return { result: "no" }
+    const danhSach = await this.prisma.congtythuctap.findMany({
+      where: { masothue }
+    });
+
+    if (danhSach.length === 0) {
+      return { result: "no" };
     }
-    return { result: "oke", data: timkiem }
+
+    // lọc công ty đúng mật khẩu (trường hợp nhiều công ty cùng masothue)
+    const congTyDung = danhSach.find(ct => ct.matkhau === matkhau);
+
+    if (!congTyDung) {
+      return { result: "no" };
+    }
+
+    return {
+      result: "oke",
+      data: congTyDung,
+      list_cong_ty: danhSach.map(c => ({
+      macongty: c.macongty,
+      phanloai: c.phanloai
+    }))
+    };
   }
+
 
   laydanhsachchamdiem(macongty: string) {
     return this.prisma.congtythuctap.findFirst({
@@ -71,7 +90,8 @@ export class GradingCompanyService {
           include: {
             sinhvien: true,
             dotthuctap: true,
-            congtychamchiem:true
+            congtychamchiem: true,
+            giangvien: true
           }
         }
       }

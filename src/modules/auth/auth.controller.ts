@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Post, Put, Delete, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ChucVuDto, NguoiDungDto, ChucNangDto, NhomQuyenDto, ChiTietNhomQuyenChucNangDto , ChiTietNhomQuyenNguoiDungDto } from './dto/auth.dto';
+import { ChucVuDto, NguoiDungDto, ChucNangDto, NhomQuyenDto, ChiTietNhomQuyenChucNangDto, ChiTietNhomQuyenNguoiDungDto } from './dto/auth.dto';
 
 @ApiTags('Auth & Manage')
 @Controller('Auth')
@@ -59,7 +59,7 @@ export class AuthController {
         return this.usersService.getFullUsers();
     }
 
-    
+
 
     // -------------------- Chức năng --------------------
     @ApiOperation({ summary: 'Thêm chức năng' })
@@ -149,15 +149,31 @@ export class AuthController {
         @Param('manguoidung') manguoidung: string,
         @Param('manhomquyen') manhomquyen: string,
     ) {
-        return this.usersService.deleteChiTietNhomQuyenNguoiDung( manguoidung, manhomquyen);
+        return this.usersService.deleteChiTietNhomQuyenNguoiDung(manguoidung, manhomquyen);
     }
     @ApiOperation({ summary: 'Lấy toàn bộ chi tiết nhóm quyền' })
     @Get('lay-chi-tiet-nhom-quyen-nguoi-dung')
     getFullChiTietNhomQuyen() {
         return this.usersService.getFullChiTietNhomQuyenNguoiDung();
     }
+    @ApiOperation({ summary: 'Lấy thông tin người dùng ' })
+    @Get('laythongtinguoidung/:manguoidung/:matkhau')
+    async laythongtinnguoidung(
+        @Param('manguoidung') manguoidung: string,
+        @Param('matkhau') matkhau: string
+    ) {
+        return this.usersService.hienthinguoidung(manguoidung, matkhau);
+    }
 
-
+    @ApiOperation({ summary: 'Đổi mật khẩu người dùng' })
+    @Put('doimatkhau/:manguoidung')
+    async doiMatKhau(
+        @Param('manguoidung') manguoidung: string,
+        @Body('matkhaucu') matkhaucu: string,
+        @Body('matkhaumoi') matkhaumoi: string,
+    ) {
+        return this.usersService.doiMatKhau(manguoidung, matkhaucu, matkhaumoi);
+    }
 
     // -------------------- Login --------------------
     @ApiOperation({ summary: 'Đăng nhập hệ thống + trả full quyền' })

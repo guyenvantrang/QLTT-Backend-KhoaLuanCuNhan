@@ -1,11 +1,13 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, ParseIntPipe, Put, Req, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { StudentService } from './students.service';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
 import { PaginationStudentDto } from './dto/pagination-student.dto';
 import { ApiTags, ApiOperation, ApiBody } from '@nestjs/swagger';
-
+import { UseGuards } from '@nestjs/common';
 import { GuiYeuCauDto } from './dto/gui-yeu-cau.dto';
+import { AuthGuard } from '@nestjs/passport';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @ApiTags('Students')
 @Controller('student')
@@ -148,9 +150,11 @@ export class StudentController {
 
 
   @ApiOperation({ summary: 'Get total students with no result' })
-  @Get('lay-het/:masv')
-  async layhet(@Param('masv') masv: string) {
-    return this.usersService.laystatcalienquandensinhvien(masv);
+  @UseGuards(AuthGuard('jwt'))
+  @Get('lay-het')
+  async layhet(@Req() req) {
+    const masvFromToken = req.user.masv;
+    return this.usersService.laystatcalienquandensinhvien(masvFromToken);
   }
 
 
@@ -198,9 +202,62 @@ export class StudentController {
     console.log('Body nhận được:', body); // kiểm tra log
     return this.usersService.xetduyettheoydinh(maxd, trangthai, thongbao);
   }
+  @UseGuards(AuthGuard('jwt'))
+  @Put('doi-mat-khau')
+  async doiMatKhau(
+    @Req() req,
+    @Body() body: { matkhaucu: string; matkhaumoi: string }
+  ) {
+    const masvFromToken = req.user.masv;
+    const { matkhaucu, matkhaumoi } = body;
 
+    // Gọi service doimatkhau
+    const result = await this.usersService.doimatkhau(matkhaumoi, matkhaucu, masvFromToken);
 
+    return result;
+  }
+  @UseGuards(AuthGuard('jwt'))
+  @Put('cap-nhat-thong-tin')
+  async capNhatThongTin(
+    @Req() req,
+    @Body() body: { email: string; sdt: string; diachi: string; lat: number; long: number, chuyennganh: string }
+  ) {
+    const masvFromToken = req.user.masv;
+    const { email, sdt, diachi, chuyennganh, lat, long } = body;
+    const result = await this.usersService.capnhatthongtinsinhvien(
+      masvFromToken,
+      email,
+      sdt,
+      diachi,
+      chuyennganh,
+      lat,
+      long
+    );
 
+    return result;
+  }
+  @UseGuards(AuthGuard('jwt'))
+  @Post('upload-avatar')
+  @UseInterceptors(FileInterceptor('image'))
+  uploadAvatar(
+    @Req() req,
+    @UploadedFile() file: Express.Multer.File
+  ) {
+    const masvFromToken = req.user.masv;
+    return this.usersService.nhanhinhanh(masvFromToken, file);
+  }
+  @UseGuards(AuthGuard('jwt'))
+  @Get('get-avatar')
+  layAvatar(@Req() req,) {
+    const masvFromToken = req.user.masv;
+    return this.usersService.layHinhanh(masvFromToken);
+  }
+  @UseGuards(AuthGuard('jwt'))
+  @Delete('delete-avatar')
+  xoaAvatar(@Req() req) {
+    const masv = req.user.masv;
+    return this.usersService.xoaAvatar(masv);
+  }
 
 
   @Get('dang-nhap-sinh-vien/:masv/:matkhau')

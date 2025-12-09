@@ -21,7 +21,7 @@ model chitietbaocao {
   noidunghoanthanh String?
   khokhan          String?
   thoihan          DateTime?    @db.Timestamptz(6)
-  giangviendanhgia String?      @db.VarChar(50)
+  giangviendanhgia String?
   trangthai        Int?
   baocaotiendo     baocaotiendo @relation(fields: [mabaocao], references: [mabaocao], onDelete: NoAction, onUpdate: NoAction, map: "fk_ctbct_bctd")
 }
@@ -137,6 +137,7 @@ model giangvien {
   sdt             String?           @db.VarChar(20)
   trangthai       String?
   matkhau         String?
+  hinhanh         String?
   dangkythuctap   dangkythuctap[]
   gioithieucongty gioithieucongty[]
 }
@@ -200,6 +201,7 @@ model sinhvien {
   long          Float?
   matkhau       String?
   chuyennganh   String?
+  hinhanh       String?
   dangkythuctap dangkythuctap[]
 }
 

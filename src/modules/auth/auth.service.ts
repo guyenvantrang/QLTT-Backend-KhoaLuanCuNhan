@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
@@ -105,7 +106,6 @@ export class AuthService {
 
 
 
-
     async addChucVu(data: any) {
         data.machucvu = await this.generatechucvu();
         data.ngaytao = new Date().toISOString();
@@ -126,22 +126,53 @@ export class AuthService {
 
     // Người dùng 
     async addUser(data: any) {
+        // Tạo mã người dùng tự động
         data.manguoidung = await this.generatenguoidung();
+
+        // Kiểm tra tài khoản đã tồn tại chưa
         const taikhoan = data.taikhoan;
-        const xacthuc = await this.prisma.nguoidung.findFirst({ where: { taikhoan } });
+        const xacthuc = await this.prisma.nguoidung.findFirst({
+            where: { taikhoan }
+        });
+
         if (xacthuc) {
-            return { result: "no" }
+            return { result: "no", message: "Tài khoản đã tồn tại" };
         }
-        return this.prisma.nguoidung.create({ data });
+
+        // 🔐 Mã hóa mật khẩu trước khi lưu
+        if (data.matkhau) {
+            data.matkhau = await bcrypt.hash(data.matkhau, 10);
+        }
+
+        // Lưu vào DB
+        const nguoidung = await this.prisma.nguoidung.create({ data });
+
+        return { result: "oke", data: nguoidung };
     }
+
+
 
     async updateUser(manguoidung: string, data: any) {
         const taikhoan = data.taikhoan;
+
+        // 1. Kiểm tra tài khoản trùng
         const xacthuc = await this.prisma.nguoidung.findFirst({ where: { taikhoan } });
         if (xacthuc && xacthuc.manguoidung !== manguoidung) {
-            return { result: "no" }
+            return { result: "no", message: "Tài khoản đã tồn tại" };
         }
-        return this.prisma.nguoidung.update({ where: { manguoidung }, data });
+
+        // 2. Nếu có mật khẩu mới → hash trước khi cập nhật
+        if (data.matkhau) {
+            data.matkhau = await bcrypt.hash(data.matkhau, 10);
+        }
+
+        // 3. Cập nhật người dùng
+        const updatedUser = await this.prisma.nguoidung.update({
+            where: { manguoidung },
+            data
+        });
+
+        return { result: "oke", data: updatedUser };
     }
 
     deleteUser(manguoidung: string) {
@@ -169,29 +200,113 @@ export class AuthService {
     }
 
     async findUserByCredentials(taikhoan: string, matkhau: string) {
-        return this.prisma.nguoidung.findFirst({
-            where: {
-                taikhoan,
-                matkhau
-            },
-            include: {
-                chucvu: true,
-                chitietnhomquyennguoidung: {
-                    include: {
-                        nhomquyen: {
-                            include: {
-                                chitietnhomquyenchucnang: {
-                                    include: {
-                                        chucnang: true,
+        try {
+            // 1. Tìm tài khoản theo tên đăng nhập
+            const user = await this.prisma.nguoidung.findFirst({
+                where: { taikhoan },
+                include: {
+                    chucvu: true,
+                    chitietnhomquyennguoidung: {
+                        include: {
+                            nhomquyen: {
+                                include: {
+                                    chitietnhomquyenchucnang: {
+                                        include: { chucnang: true }
                                     }
                                 }
                             }
                         }
                     }
                 }
+            });
+
+            if (!user) return null;
+
+            // 2. So sánh mật khẩu với hash trong DB
+            const dungMatKhau = await bcrypt.compare(matkhau, user.matkhau);
+            if (!dungMatKhau) return null;
+
+            // 3. THÊM mật khẩu gốc vào dữ liệu trả về (theo yêu cầu của bạn)
+            return {
+                ...user,
+                matkhau_goc: matkhau   // <<< mật khẩu gốc người dùng nhập vào
+            };
+
+        } catch (error) {
+            console.error("Lỗi đăng nhập:", error);
+            return null;
+        }
+    }
+
+
+    async hienthinguoidung(manguoidung: string, matkhau: string) {
+
+        // 1. Lấy user theo mã người dùng
+        const user = await this.prisma.nguoidung.findFirst({
+            where: { manguoidung },
+            include: {
+                chucvu: true,
+                chitietnhomquyennguoidung: {
+                    include: {
+                        nhomquyen: true
+                    }
+                }
             }
         });
+
+        if (!user) return null;
+
+        // 2. So sánh mật khẩu gốc với mật khẩu hash trong DB
+        const dung = await bcrypt.compare(matkhau, user.matkhau);
+        if (!dung) return null;
+
+        // 3. Nếu bạn muốn trả về mật khẩu gốc thay vì hash
+        return {
+            ...user,
+            matkhau: matkhau
+        };
     }
+
+    async doiMatKhau(manguoidung: string, matkhaucu: string, matkhaumoi: string) {
+        try {
+            // Kiểm tra dữ liệu đầu vào
+            if (!matkhaucu || !matkhaumoi) {
+                return { result: 'no', message: 'Vui lòng nhập đầy đủ mật khẩu cũ và mật khẩu mới' };
+            }
+
+            // 1. Tìm người dùng theo mã
+            const user = await this.prisma.nguoidung.findFirst({
+                where: { manguoidung: manguoidung },
+            });
+
+            if (!user) {
+                return { result: 'no', message: 'Không tìm thấy người dùng' };
+            }
+
+            // 2. Kiểm tra mật khẩu cũ (so sánh với hash trong DB)
+            const dungMatKhau = await bcrypt.compare(matkhaucu, user.matkhau);
+
+            if (!dungMatKhau) {
+                return { result: 'no', message: 'Mật khẩu cũ không đúng' };
+            }
+
+            // 3. Mã hóa mật khẩu mới
+            const matkhaumoiHash = await bcrypt.hash(matkhaumoi, 10);
+
+            // 4. Cập nhật mật khẩu mới vào DB
+            await this.prisma.nguoidung.update({
+                where: { manguoidung: manguoidung },
+                data: { matkhau: matkhaumoiHash },
+            });
+
+            return { result: 'oke', message: 'Đổi mật khẩu thành công' };
+
+        } catch (error) {
+            console.error("Lỗi đổi mật khẩu:", error);
+            return { result: 'error', message: 'Đã xảy ra lỗi, vui lòng thử lại sau' };
+        }
+    }
+
 
 
     // quản lý chức năng 

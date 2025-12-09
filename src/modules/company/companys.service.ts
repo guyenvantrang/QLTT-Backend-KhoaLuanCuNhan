@@ -165,6 +165,7 @@ export class CompanyService {
   // CREATE new company
   async create(data: any) {
     data.macongty = await this.generateCongTy();
+    data.matkhau=  "huit@123"
     return this.prisma.congtythuctap.create({
       data,
     });

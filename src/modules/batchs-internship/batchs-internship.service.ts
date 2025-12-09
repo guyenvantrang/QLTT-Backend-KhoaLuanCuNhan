@@ -71,9 +71,9 @@ export class BatchsInternshipService {
     };
   }
 
-  getById(madot: string) { // Lấy theo mã đợt
+  getById(madot: string) {
     return this.prisma.dotthuctap.findUnique({
-      where: { madot },
+      where: { madot } , include:{dangkythuctap:{include:{congtythuctap:true,congtychamchiem :true , giangvienchamdiem:true ,giangvien:true , sinhvien:true  }}},
     });
   }
   getByIdAndName(madot?: string, tendot?: string) {
